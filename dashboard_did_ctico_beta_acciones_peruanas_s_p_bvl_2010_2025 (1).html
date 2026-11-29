@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Ejecutivo — Estimación del Beta en la BVL (2010–2025)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy-950: #091a2c;
+      --navy-900: #0f2942;
+      --navy-800: #1b3f63;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --teal-600: #0d9488;
+      --teal-50: #f0fdfa;
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+      --rose-600: #e11d48;
+      --rose-50: #fff1f2;
+      --blue-600: #2563eb;
+      --shadow-sm: 0 1px 3px rgba(15, 41, 66, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 41, 66, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--navy-900);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header Institucional */
+    header {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 55%, var(--navy-800) 100%);
+      color: var(--white);
+      padding: 28px 32px;
+      border-bottom: 4px solid var(--teal-600);
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .badge.accent {
+      background: rgba(13, 148, 136, 0.28);
+      border-color: rgba(45, 212, 191, 0.5);
+      color: #ccfbf1;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      max-width: 840px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-top: 6px;
+      max-width: 840px;
+    }
+
+    .author-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      text-align: right;
+    }
+
+    .author-card strong { color: var(--white); }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 22px 24px 56px;
+    }
+
+    /* Barra de Controles */
+    .controls-bar {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.9fr 1.2fr;
+      gap: 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-500);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy-900);
+      background-color: var(--white);
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--teal-600);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      border-radius: 9px;
+    }
+
+    .pill-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover { color: var(--navy-900); }
+
+    .pill-btn.active {
+      background: var(--navy-900);
+      color: var(--white);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate-500);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .status-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tag-defensive { background: #e0f2fe; color: #0369a1; }
+    .tag-aggressive { background: #fee2e2; color: #b91c1c; }
+    .tag-neutral { background: #fef3c7; color: #b45309; }
+
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--navy-900);
+      margin: 6px 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-note {
+      font-size: 12px;
+      color: var(--slate-600);
+    }
+
+    /* Navegación de Pestañas */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--slate-200);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--slate-200);
+      background: var(--white);
+      color: var(--slate-600);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--navy-800);
+      color: var(--navy-900);
+    }
+
+    .tab-btn.active {
+      background: var(--teal-600);
+      color: var(--white);
+      border-color: var(--teal-600);
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Grids y Tarjetas */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy-900);
+    }
+
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--slate-500);
+      margin-top: 3px;
+      margin-bottom: 14px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+
+    .didactic-box {
+      background: var(--teal-50);
+      border-left: 4px solid var(--teal-600);
+      padding: 12px 15px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13px;
+      color: #115e59;
+      margin-top: 14px;
+    }
+
+    .didactic-box strong {
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+      color: #0f766e;
+    }
+
+    .warn-box {
+      background: var(--amber-50);
+      border-left: 4px solid var(--amber-600);
+      padding: 12px 15px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13px;
+      color: #78350f;
+      margin-top: 14px;
+    }
+
+    .warn-box strong {
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+      color: #b45309;
+    }
+
+    /* Tablas */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 460px;
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--slate-50);
+      color: var(--navy-900);
+      font-weight: 700;
+      padding: 11px 12px;
+      border-bottom: 2px solid var(--slate-200);
+      white-space: nowrap;
+      z-index: 1;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--slate-100);
+      white-space: nowrap;
+    }
+
+    tr.clickable-row { cursor: pointer; }
+    tr:hover td { background-color: #f8fafc; }
+
+    tr.highlight-row td {
+      background-color: #ecfdf5 !important;
+      font-weight: 700;
+      color: var(--navy-950);
+    }
+
+    .ccy-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ccy-pen { background: #e2e8f0; color: #334155; }
+    .ccy-usd { background: #fef3c7; color: #92400e; }
+
+    .liq-bar-bg {
+      width: 72px;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+      overflow: hidden;
+    }
+
+    .liq-bar-fill {
+      height: 100%;
+      background: var(--amber-600);
+      border-radius: 999px;
+    }
+
+    /* Heatmap */
+    .hm-grid {
+      overflow-x: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+    }
+
+    .hm-table th, .hm-table td {
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 11.5px;
+      border: 1px solid #ffffff;
+    }
+
+    .hm-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--slate-600);
+      margin-bottom: 12px;
+    }
+
+    .hm-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 4px;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    /* Guion Exposición */
+    .script-step {
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--navy-800);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: var(--slate-50);
+    }
+
+    .script-step h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 4px;
+    }
+
+    .script-step p {
+      font-size: 13px;
+      color: var(--slate-700);
+    }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .audit-item {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .audit-item span {
+      display: block;
+      font-size: 11px;
+      color: var(--slate-500);
+      font-weight: 600;
+    }
+
+    .audit-item strong {
+      font-size: 14px;
+      color: var(--navy-900);
+    }
+
+    @media (max-width: 1100px) {
+      .controls-bar { grid-template-columns: 1fr 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .controls-bar, .kpi-grid, .audit-grid { grid-template-columns: 1fr; }
+      .author-card { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="badge-row">
+          <span class="badge">UNCP &middot; Facultad de Economía</span>
+          <span class="badge">Finanzas I (055D) &middot; V Ciclo</span>
+          <span class="badge accent">18 acciones &middot; 67,808 retornos diarios (2010–2025)</span>
+        </div>
+        <h1>Estimación del beta de las acciones peruanas frente al índice S&amp;P/BVL: evidencia con extracción automatizada de datos, 2010–2025</h1>
+        <p class="subtitle">Análisis empírico mediante extracción automatizada en R (Yahoo Finance API &amp; BCRPData), estimadores MCO con errores HAC, Dimson, semanal, ajuste de Blume y estabilidad en ventanas móviles de 250 días.</p>
+      </div>
+      <div class="author-card">
+        <div><strong>Autora:</strong> Emily Lady Quinto de la Cruz</div>
+        <div><strong>Docente:</strong> Dr. Ciro Iván Machacuay Meza</div>
+        <div><strong>Huancayo, Perú &middot; Noviembre 2026</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Panel de Filtros Interactivos -->
+    <section class="controls-bar" aria-label="Filtros del dashboard">
+      <div class="control-group">
+        <label for="stockSelect">1. Acción analizada (18 de la muestra)</label>
+        <select id="stockSelect"></select>
+      </div>
+
+      <div class="control-group">
+        <label for="sectorSelect">2. Grupo sectorial</label>
+        <select id="sectorSelect">
+          <option value="ALL">Todos los sectores (18 acciones)</option>
+          <option value="Minería">Minería (6 acciones)</option>
+          <option value="Financiero">Financiero (2 acciones)</option>
+          <option value="Industrial">Industrial (5 acciones)</option>
+          <option value="Consumo">Consumo (3 acciones)</option>
+          <option value="Servicios públicos y pesca">Servicios públicos y pesca (2 acciones)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="ccySelect">3. Moneda de cotización</label>
+        <select id="ccySelect">
+          <option value="ALL">Todas (PEN y USD)</option>
+          <option value="PEN">PEN &mdash; Soles (14 acciones)</option>
+          <option value="USD">USD &mdash; Dólares (4 acciones)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>4. Tramo temporal del Beta MCO</label>
+        <div class="pill-group" id="periodPills">
+          <button type="button" class="pill-btn active" data-period="ALL">2010–2025</button>
+          <button type="button" class="pill-btn" data-period="P1">2010–2019</button>
+          <button type="button" class="pill-btn" data-period="P2">2020</button>
+          <button type="button" class="pill-btn" data-period="P3">2021–2025</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tarjetas KPI Dinámicas -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Pestañas de Navegación -->
+    <nav class="tabs" aria-label="Secciones del análisis">
+      <button type="button" class="tab-btn active" data-tab="tab-overview">1. Estimadores &amp; Liquidez (MCO vs. Dimson)</button>
+      <button type="button" class="tab-btn" data-tab="tab-stability">2. Estabilidad Temporal (Subperíodos &amp; Móvil 250d)</button>
+      <button type="button" class="tab-btn" data-tab="tab-heatmap">3. Mapa de Calor Anual (2010–2025)</button>
+      <button type="button" class="tab-btn" data-tab="tab-guide">4. Guía Didáctica, Sectores &amp; Auditoría</button>
+    </nav>
+
+    <!-- TAB 1: Estimadores y Liquidez -->
+    <div class="tab-panel active" id="tab-overview">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Comparación de Betas por Estimador</h2>
+          <p class="card-sub">Promedios de la muestra: MCO = 0.681 | Dimson = 0.797 | Semanal = 0.831 | Blume = 0.787</p>
+          <div class="chart-wrap">
+            <canvas id="estimatorChart"></canvas>
+          </div>
+          <div class="didactic-box">
+            <strong>Lectura didáctica: ¿Por qué sube &beta; con Dimson y retornos semanales?</strong>
+            Cuando una acción no se negocia todos los días, su precio reacciona con retraso al índice y el &beta; MCO diario queda sesgado a la baja. Al incorporar un rezago y un adelanto (Dimson) o agrupar retornos semanales, la sensibilidad promedio sube de 0.681 a 0.797 y 0.831. Solo <strong>VOLCABC1</strong> (1.265) y <strong>BVN</strong> (1.095) superan la unidad en MCO diario.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Poder Explicativo (R&sup2;) vs. Días sin Negociación</h2>
+          <p class="card-sub">R&sup2; promedio = 0.140 (rango 0.010 a 0.307) &middot; Días sin negociación promedio = 19.4%</p>
+          <div class="chart-wrap">
+            <canvas id="r2LiquidityChart"></canvas>
+          </div>
+          <div class="didactic-box">
+            <strong>Lectura didáctica: ¿Qué indica un R&sup2; promedio de 0.140?</strong>
+            El índice S&amp;P/BVL explica en promedio el 14.0% de la variabilidad diaria de cada acción (máximo 30.7% en <strong>BAP</strong> y mínimo 1.0% en <strong>BACKUSI1</strong>). El 86.0% restante responde a factores idiosincráticos de cada empresa o sector. Además, la correlación de rangos de Spearman entre el ajuste de Dimson y los días sin negociación es baja (0.12).
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tabla Completa de Resultados por Acción (2010–2025)</h2>
+        <p class="card-sub">Ordenadas de mayor a menor &beta; MCO diario (Tablas 1, 4 y 9). Haz clic en cualquier fila para seleccionarla como acción en foco.</p>
+        <div class="table-wrap">
+          <table id="stocksTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Estabilidad Temporal -->
+    <div class="tab-panel" id="tab-stability">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Evolución por Subperíodo: Pre-COVID, 2020 y Post-COVID (Tabla 7)</h2>
+          <p class="card-sub">Promedio muestral: 0.652 (2010–2019) &rarr; 0.690 (2020) &rarr; 0.725 (2021–2025)</p>
+          <div class="chart-wrap">
+            <canvas id="subperiodChart"></canvas>
+          </div>
+          <div class="warn-box">
+            <strong>Cautela metodológica en el salto de 2020</strong>
+            El promedio general oculta movimientos opuestos: en 2020 subieron con fuerza <strong>BAP</strong> (0.586 &rarr; 1.491), <strong>BVN</strong> (0.781 &rarr; 1.515), <strong>IFS</strong> (0.349 &rarr; 1.444) y <strong>SCCO</strong> (0.724 &rarr; 1.111), mientras bajaron <strong>SIDERC1</strong> (0.985 &rarr; 0.423) y <strong>MINSURI1</strong> (0.934 &rarr; 0.369). Como las cuatro que más suben cotizan en USD, su retorno en soles incorpora también la variación cambiaria.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Rango Flotante [Mínimo &ndash; Máximo] y Media del Beta Móvil de 250 Días (Tabla 9)</h2>
+          <p class="card-sub">Desviación estándar &sigma; promedio = 0.340 &middot; Rango total observado: de -0.350 (SIDERC1) a 2.456 (ATACOBC1)</p>
+          <div class="chart-wrap">
+            <canvas id="rollingStatsChart"></canvas>
+          </div>
+          <div class="didactic-box">
+            <strong>Lectura didáctica: ¿Por qué no basta un solo &beta; de 15 años?</strong>
+            Cada barra muestra el recorrido completo entre el mínimo y el máximo del &beta; móvil de 250 días (~1 año bursátil), y el punto marca su media móvil. Acciones como <strong>ATACOBC1</strong> (&sigma; = 0.661) o <strong>SIDERC1</strong> (&sigma; = 0.496) cambian drásticamente de régimen, mientras <strong>BACKUSI1</strong> (&sigma; = 0.158) y <strong>LUSURC1</strong> (&sigma; = 0.170) permanecen estables en niveles bajos.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Mapa de Calor -->
+    <div class="tab-panel" id="tab-heatmap">
+      <div class="card">
+        <h2>Mapa de Calor de Betas Anuales por Acción (2010–2025 &middot; Tabla 8 y Figura 2)</h2>
+        <p class="card-sub">285 betas anuales estimados (con al menos 60 observaciones por año): 66 superan la unidad (23.2%) y 15 son negativos.</p>
+        <div class="hm-legend">
+          <span><strong>Escala visual (&beta;):</strong></span>
+          <span><i class="hm-swatch" style="background:#bfdbfe"></i>Negativo (&lt; 0.00)</span>
+          <span><i class="hm-swatch" style="background:#dbeafe"></i>Baja sensibilidad (0.00 &ndash; 0.49)</span>
+          <span><i class="hm-swatch" style="background:#fef9c3"></i>Moderada (0.50 &ndash; 0.89)</span>
+          <span><i class="hm-swatch" style="background:#fed7aa"></i>Cercana o &gt; 1 (0.90 &ndash; 1.29)</span>
+          <span><i class="hm-swatch" style="background:#fca5a5"></i>Alta sensibilidad (&ge; 1.30)</span>
+        </div>
+        <div class="hm-grid">
+          <table class="hm-table" id="heatmapTable"></table>
+        </div>
+        <div class="didactic-box">
+          <strong>Hallazgo clave del mapa anual</strong>
+          En 2010 y 2011 ninguna acción tuvo &beta; &gt; 1, mientras que en 2021 fueron 11 acciones. Entre 2023 y 2025 la mediana anual bajó a 0.22, 0.33 y 0.21: la mayoría de acciones industriales y de consumo se desacoplaron del índice, mientras las mineras y financieras en USD mantuvieron alta sensibilidad. En <strong>INRETC1</strong> (2010–2011) no se estima &beta; anual porque inició cotización en octubre de 2012.
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Guía Didáctica y Auditoría -->
+    <div class="tab-panel" id="tab-guide">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Guion Didáctico de 4 Pasos para tu Exposición</h2>
+          <p class="card-sub">Estructura recomendada para defender el artículo de manera clara y rigurosa</p>
+
+          <div class="script-step">
+            <h3>Paso 1 &middot; Problema financiero en la BVL</h3>
+            <p>El coeficiente &beta; del CAPM mide la sensibilidad al mercado y entra directo en el cálculo del costo de capital. En la BVL coexisten dos retos: acciones con muchos días sin negociación (que sesgan el &beta; diario a la baja) y cambios fuertes de régimen económico a lo largo de 15 años.</p>
+          </div>
+
+          <div class="script-step">
+            <h3>Paso 2 &middot; Extracción automatizada y verificación</h3>
+            <p>Se construyó un flujo reproducible en R (v. 4.5.2) con precios de Yahoo Finance y series del BCRPData (Índice General BVL PD38026MD y tipo de cambio PD04638PD). El índice se auditó mediante rastreo HTML con <strong>100% de coincidencia en 4,107 días</strong> (Tabla 2) y se excluyeron 3 valores atípicos revertidos (Tabla 3).</p>
+          </div>
+
+          <div class="script-step">
+            <h3>Paso 3 &middot; Resultados de estimación y liquidez (Tabla 4 y Tabla 6)</h3>
+            <p>El &beta; MCO/HAC promedia <strong>0.681</strong> (solo Volcan y Buenaventura superan 1). Al aplicar Dimson (<strong>0.797</strong>) y retornos semanales (<strong>0.831</strong>), el promedio sube y 4 a 5 acciones superan la unidad, confirmando el sesgo a la baja del estimador diario.</p>
+          </div>
+
+          <div class="script-step">
+            <h3>Paso 4 &middot; Inestabilidad temporal y recomendación práctica</h3>
+            <p>Los betas móviles de 250 días tienen una desviación estándar &sigma; promedio de <strong>0.340</strong>. Conclusión práctica: nunca usar un único &beta; MCO histórico puntual para valorar empresas peruanas; reportar frecuencia, contraste con Dimson/semanal y rango móvil.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Resumen por Grupo Sectorial (Tabla 5) y Auditoría</h2>
+          <p class="card-sub">Promedios simples por sector y métricas de integridad de la base procesada</p>
+          <div class="table-wrap">
+            <table id="sectorTable"></table>
+          </div>
+
+          <div class="audit-grid">
+            <div class="audit-item">
+              <span>Verificación BCRPData (Tabla 2)</span>
+              <strong class="mono">4,107 / 4,107 (100%)</strong>
+            </div>
+            <div class="audit-item">
+              <span>Retornos válidos totales</span>
+              <strong class="mono">67,808 obs.</strong>
+            </div>
+            <div class="audit-item">
+              <span>Atípicos excluidos (Tabla 3)</span>
+              <strong class="mono">3 registros revertidos</strong>
+            </div>
+          </div>
+
+          <div class="warn-box">
+            <strong>Limitaciones metodológicas (Sección 5)</strong>
+            Se usan retornos totales sin restar tasa libre de riesgo diaria; 4 acciones (BVN, SCCO, BAP, IFS) se convirtieron de USD a PEN usando el tipo de cambio venta del BCRP (PD04638PD); existe sesgo de supervivencia (solo títulos activos hasta 2025) y la inestabilidad se documenta descriptivamente sin prueba formal de quiebre estructural.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const YEARS = [2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+
+    const STOCKS = [
+      { ticker:"VOLCABC1", name:"Volcan Compañía Minera", sector:"Minería", ccy:"PEN", n:3828, noTrade:7.2, ols:1.265, hac:0.079, r2:0.209, dimson:1.400, weekly:1.485, blume:1.177, p1:1.200, p2:1.025, p3:1.486, rollMean:1.344, rollSd:0.455, rollMin:0.405, rollMax:2.396, annual:[0.90,0.74,0.45,1.29,1.52,1.91,2.15,1.32,1.93,1.60,1.03,1.80,1.35,0.66,1.46,1.66] },
+      { ticker:"BVN", name:"Compañía de Minas Buenaventura", sector:"Minería", ccy:"USD", n:3726, noTrade:10.0, ols:1.095, hac:0.072, r2:0.198, dimson:1.168, weekly:1.189, blume:1.063, p1:0.781, p2:1.515, p3:1.509, rollMean:1.270, rollSd:0.483, rollMin:0.137, rollMax:2.086, annual:[0.42,0.32,0.61,0.91,0.98,1.65,1.09,1.04,1.89,1.55,1.51,1.14,1.63,1.83,1.53,1.93] },
+      { ticker:"ATACOBC1", name:"Nexa Resources Atacocha", sector:"Minería", ccy:"PEN", n:3830, noTrade:36.3, ols:0.899, hac:0.070, r2:0.087, dimson:1.191, weekly:1.216, blume:0.932, p1:1.175, p2:0.754, p3:0.436, rollMean:1.035, rollSd:0.661, rollMin:-0.047, rollMax:2.456, annual:[0.92,0.70,1.18,1.84,1.96,1.32,1.46,1.89,1.66,0.64,0.75,0.50,0.28,0.03,0.52,0.82] },
+      { ticker:"SCCO", name:"Southern Copper Corporation", sector:"Minería", ccy:"USD", n:3724, noTrade:19.7, ols:0.891, hac:0.059, r2:0.204, dimson:0.912, weekly:0.915, blume:0.927, p1:0.724, p2:1.111, p3:1.115, rollMean:1.021, rollSd:0.453, rollMin:0.377, rollMax:2.109, annual:[1.00,0.48,0.49,0.62,0.63,1.01,0.69,0.71,1.79,1.78,1.11,0.68,1.13,1.46,1.39,1.76] },
+      { ticker:"BAP", name:"Credicorp", sector:"Financiero", ccy:"USD", n:3726, noTrade:8.3, ols:0.887, hac:0.053, r2:0.307, dimson:0.885, weekly:0.900, blume:0.925, p1:0.586, p2:1.491, p3:1.205, rollMean:0.931, rollSd:0.398, rollMin:0.130, rollMax:1.637, annual:[0.57,0.47,0.32,0.28,0.40,0.89,0.77,0.74,1.34,1.27,1.49,1.15,1.36,1.54,0.85,1.00] },
+      { ticker:"MINSURI1", name:"Minsur", sector:"Minería", ccy:"PEN", n:3830, noTrade:15.5, ols:0.830, hac:0.062, r2:0.182, dimson:1.065, weekly:1.129, blume:0.887, p1:0.934, p2:0.369, p3:0.819, rollMean:0.825, rollSd:0.329, rollMin:0.146, rollMax:1.558, annual:[0.66,0.82,0.88,1.15,0.91,1.11,1.41,0.54,1.17,0.55,0.37,1.17,0.95,0.24,0.59,0.31] },
+      { ticker:"CORAREI1", name:"Corporación Aceros Arequipa", sector:"Industrial", ccy:"PEN", n:3834, noTrade:14.6, ols:0.823, hac:0.059, r2:0.152, dimson:0.954, weekly:0.984, blume:0.882, p1:0.918, p2:0.707, p3:0.690, rollMean:0.831, rollSd:0.369, rollMin:0.004, rollMax:1.658, annual:[0.62,0.79,0.87,1.49,1.37,0.81,0.95,0.93,0.94,0.75,0.71,1.25,0.58,0.42,0.08,0.14] },
+      { ticker:"CVERDEC1", name:"Sociedad Minera Cerro Verde", sector:"Minería", ccy:"PEN", n:3826, noTrade:13.1, ols:0.803, hac:0.054, r2:0.182, dimson:0.986, weekly:1.026, blume:0.869, p1:0.779, p2:0.515, p3:0.963, rollMean:0.801, rollSd:0.328, rollMin:0.281, rollMax:1.624, annual:[0.73,0.69,0.44,1.58,0.58,0.75,0.39,0.91,1.00,0.83,0.52,1.51,0.86,0.56,0.53,0.37] },
+      { ticker:"SIDERC1", name:"Siderúrgica del Perú", sector:"Industrial", ccy:"PEN", n:3828, noTrade:22.8, ols:0.774, hac:0.064, r2:0.098, dimson:0.959, weekly:0.968, blume:0.849, p1:0.985, p2:0.423, p3:0.515, rollMean:0.796, rollSd:0.496, rollMin:-0.350, rollMax:1.813, annual:[0.76,0.83,0.88,1.33,1.51,0.52,1.66,0.46,1.41,0.89,0.42,1.09,0.37,-0.18,0.10,0.20] },
+      { ticker:"FERREYC1", name:"Ferreycorp", sector:"Industrial", ccy:"PEN", n:3830, noTrade:8.4, ols:0.708, hac:0.058, r2:0.186, dimson:0.874, weekly:0.903, blume:0.805, p1:0.724, p2:0.707, p3:0.678, rollMean:0.666, rollSd:0.231, rollMin:0.121, rollMax:1.181, annual:[0.70,0.74,0.65,0.78,0.74,0.59,0.71,0.76,0.82,0.74,0.71,1.07,0.76,0.17,0.28,0.20] },
+      { ticker:"IFS", name:"Intercorp Financial Services", sector:"Financiero", ccy:"USD", n:3730, noTrade:13.5, ols:0.660, hac:0.061, r2:0.152, dimson:0.675, weekly:0.781, blume:0.773, p1:0.349, p2:1.444, p3:0.924, rollMean:0.614, rollSd:0.369, rollMin:0.133, rollMax:1.472, annual:[0.44,0.28,0.25,0.50,0.22,0.45,0.34,0.25,0.27,0.57,1.44,1.10,0.87,0.91,0.72,0.72] },
+      { ticker:"ALICORC1", name:"Alicorp", sector:"Consumo", ccy:"PEN", n:3828, noTrade:9.5, ols:0.590, hac:0.050, r2:0.146, dimson:0.664, weekly:0.682, blume:0.727, p1:0.580, p2:0.540, p3:0.629, rollMean:0.528, rollSd:0.201, rollMin:0.073, rollMax:1.060, annual:[0.50,0.65,0.44,0.54,0.47,0.69,0.58,0.43,0.46,0.52,0.54,1.04,0.67,0.22,0.21,0.10] },
+      { ticker:"CPACASC1", name:"Cementos Pacasmayo", sector:"Industrial", ccy:"PEN", n:3828, noTrade:11.9, ols:0.482, hac:0.051, r2:0.100, dimson:0.622, weekly:0.674, blume:0.655, p1:0.553, p2:0.430, p3:0.368, rollMean:0.447, rollSd:0.172, rollMin:-0.099, rollMax:0.851, annual:[0.56,0.59,0.56,0.51,0.46,0.51,0.67,0.44,0.46,0.42,0.43,0.53,0.52,-0.03,0.28,0.00] },
+      { ticker:"UNACEMC1", name:"Unacem", sector:"Industrial", ccy:"PEN", n:3832, noTrade:27.9, ols:0.454, hac:0.063, r2:0.096, dimson:0.561, weekly:0.573, blume:0.636, p1:0.338, p2:0.499, p3:0.653, rollMean:0.503, rollSd:0.327, rollMin:-0.008, rollMax:1.271, annual:[-0.01,0.00,0.07,0.65,0.43,0.72,1.06,0.62,0.56,0.48,0.50,1.10,0.71,0.08,0.37,0.05] },
+      { ticker:"INRETC1", name:"InRetail Perú", sector:"Consumo", ccy:"PEN", n:3156, noTrade:12.9, ols:0.439, hac:0.036, r2:0.120, dimson:0.566, weekly:0.627, blume:0.626, p1:0.355, p2:0.454, p3:0.513, rollMean:0.398, rollSd:0.192, rollMin:0.042, rollMax:0.736, annual:[null,null,0.05,0.23,0.53,0.61,0.22,0.34,0.53,0.45,0.72,0.60,0.22,0.24,0.22,0.22] },
+      { ticker:"LUSURC1", name:"Luz del Sur", sector:"Servicios públicos y pesca", ccy:"PEN", n:3828, noTrade:21.0, ols:0.268, hac:0.049, r2:0.038, dimson:0.372, weekly:0.346, blume:0.512, p1:0.318, p2:0.338, p3:0.148, rollMean:0.240, rollSd:0.170, rollMin:-0.065, rollMax:0.656, annual:[0.22,0.35,0.09,0.34,0.33,0.17,0.57,0.28,0.15,0.33,0.34,0.42,-0.05,0.07,-0.02,0.02] },
+      { ticker:"AUSTRAC1", name:"Austral Group", sector:"Servicios públicos y pesca", ccy:"PEN", n:3832, noTrade:64.5, ols:0.257, hac:0.065, r2:0.017, dimson:0.334, weekly:0.345, blume:0.505, p1:0.397, p2:0.022, p3:0.085, rollMean:0.163, rollSd:0.239, rollMin:-0.342, rollMax:0.903, annual:[0.86,0.58,0.50,0.40,-0.10,-0.03,0.25,0.01,0.00,0.20,0.02,0.19,-0.02,0.08,-0.11,0.20] },
+      { ticker:"BACKUSI1", name:"Unión de Cervecerías Backus y Johnston", sector:"Consumo", ccy:"PEN", n:3828, noTrade:32.0, ols:0.126, hac:0.035, r2:0.010, dimson:0.154, weekly:0.220, blume:0.417, p1:0.039, p2:0.077, p3:0.312, rollMean:0.119, rollSd:0.158, rollMin:-0.108, rollMax:0.625, annual:[-0.10,0.03,0.16,-0.01,-0.03,0.00,0.08,0.29,-0.01,0.09,0.08,0.63,0.26,0.05,-0.04,0.08] }
+    ];
+
+    const SECTORS = [
+      { group:"Minería", stocks:6, ols:0.964, dimson:1.121, weekly:1.160, noTrade:17.0 },
+      { group:"Financiero", stocks:2, ols:0.774, dimson:0.780, weekly:0.840, noTrade:10.9 },
+      { group:"Industrial", stocks:5, ols:0.648, dimson:0.794, weekly:0.820, noTrade:17.1 },
+      { group:"Consumo", stocks:3, ols:0.385, dimson:0.461, weekly:0.510, noTrade:18.1 },
+      { group:"Servicios públicos y pesca", stocks:2, ols:0.263, dimson:0.353, weekly:0.346, noTrade:42.8 },
+      { group:"Total muestra", stocks:18, ols:0.681, dimson:0.797, weekly:0.831, noTrade:19.4 }
+    ];
+
+    let selectedTicker = "BAP";
+    let selectedSector = "ALL";
+    let selectedCcy = "ALL";
+    let selectedPeriod = "ALL";
+    let charts = {};
+
+    function getBetaByPeriod(s) {
+      if (selectedPeriod === "P1") return s.p1;
+      if (selectedPeriod === "P2") return s.p2;
+      if (selectedPeriod === "P3") return s.p3;
+      return s.ols;
+    }
+
+    function getFilteredStocks() {
+      return STOCKS.filter(s => {
+        const okSector = selectedSector === "ALL" || s.sector === selectedSector;
+        const okCcy = selectedCcy === "ALL" || s.ccy === selectedCcy;
+        return okSector && okCcy;
+      });
+    }
+
+    function syncSelectedStock() {
+      const filtered = getFilteredStocks();
+      const sel = document.getElementById("stockSelect");
+      sel.innerHTML = "";
+      filtered.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.ticker;
+        opt.textContent = `${s.ticker} — ${s.name} (${s.ccy})`;
+        sel.appendChild(opt);
+      });
+      if (!filtered.some(s => s.ticker === selectedTicker) && filtered.length > 0) {
+        selectedTicker = filtered[0].ticker;
+      }
+      sel.value = selectedTicker;
+    }
+
+    function initControls() {
+      syncSelectedStock();
+
+      document.getElementById("stockSelect").addEventListener("change", e => {
+        selectedTicker = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("sectorSelect").addEventListener("change", e => {
+        selectedSector = e.target.value;
+        syncSelectedStock();
+        renderAll();
+      });
+
+      document.getElementById("ccySelect").addEventListener("change", e => {
+        selectedCcy = e.target.value;
+        syncSelectedStock();
+        renderAll();
+      });
+
+      document.querySelectorAll("#periodPills .pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#periodPills .pill-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedPeriod = btn.dataset.period;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+        });
+      });
+    }
+
+    function renderKPIs() {
+      const s = STOCKS.find(x => x.ticker === selectedTicker) || STOCKS[0];
+      const activeBeta = getBetaByPeriod(s);
+      const periodLabel = selectedPeriod === "ALL" ? "Beta MCO (2010–2025)" :
+        selectedPeriod === "P1" ? "Beta MCO (2010–2019)" :
+        selectedPeriod === "P2" ? "Beta MCO (2020 COVID)" : "Beta MCO (2021–2025)";
+
+      let tagHtml = `<span class="status-tag tag-defensive">Defensiva (&beta; &lt; 1)</span>`;
+      if (activeBeta > 1.05) tagHtml = `<span class="status-tag tag-aggressive">Agresiva (&beta; &gt; 1)</span>`;
+      else if (activeBeta >= 0.95) tagHtml = `<span class="status-tag tag-neutral">Neutral (&beta; &approx; 1)</span>`;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">${periodLabel}</span>
+            ${tagHtml}
+          </div>
+          <div class="kpi-value mono">${activeBeta.toFixed(3)}</div>
+          <div class="kpi-note">${s.ticker} (${s.ccy}) &middot; EE HAC: &plusmn;${s.hac.toFixed(3)}</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Dimson / Semanal</span></div>
+          <div class="kpi-value mono">${s.dimson.toFixed(2)} / ${s.weekly.toFixed(2)}</div>
+          <div class="kpi-note">Ajuste Blume (2/3 &beta; + 1/3): <strong class="mono">${s.blume.toFixed(3)}</strong></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Ajuste R&sup2; Diario</span></div>
+          <div class="kpi-value mono">${(s.r2 * 100).toFixed(1)}%</div>
+          <div class="kpi-note">R&sup2; = ${s.r2.toFixed(3)} &middot; N = ${s.n.toLocaleString()} sesiones</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Días sin Negociación</span></div>
+          <div class="kpi-value mono">${s.noTrade.toFixed(1)}%</div>
+          <div class="kpi-note">Promedio muestra: 19.4% (rango 7.2% &ndash; 64.5%)</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Desv. Est. Móvil (250d)</span></div>
+          <div class="kpi-value mono">${s.rollSd.toFixed(3)}</div>
+          <div class="kpi-note">Rango móvil: [${s.rollMin.toFixed(2)} ; ${s.rollMax.toFixed(2)}]</div>
+        </div>
+      `;
+    }
+
+    function renderTable() {
+      const list = getFilteredStocks();
+      const tbl = document.getElementById("stocksTable");
+      tbl.innerHTML = `
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Empresa</th>
+            <th>Sector</th>
+            <th>Moneda</th>
+            <th>N</th>
+            <th>MCO</th>
+            <th>EE (HAC)</th>
+            <th>R&sup2;</th>
+            <th>Dimson</th>
+            <th>Semanal</th>
+            <th>Blume</th>
+            <th>% Sin Neg.</th>
+            <th>&sigma; Móvil 250d</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(s => `
+            <tr data-ticker="${s.ticker}" class="clickable-row ${s.ticker === selectedTicker ? "highlight-row" : ""}">
+              <td class="mono"><strong>${s.ticker}</strong></td>
+              <td>${s.name}</td>
+              <td>${s.sector}</td>
+              <td><span class="ccy-pill ${s.ccy === "USD" ? "ccy-usd" : "ccy-pen"}">${s.ccy}</span></td>
+              <td class="mono">${s.n.toLocaleString()}</td>
+              <td class="mono">${s.ols.toFixed(3)}</td>
+              <td class="mono">${s.hac.toFixed(3)}</td>
+              <td class="mono">${s.r2.toFixed(3)}</td>
+              <td class="mono">${s.dimson.toFixed(3)}</td>
+              <td class="mono">${s.weekly.toFixed(3)}</td>
+              <td class="mono">${s.blume.toFixed(3)}</td>
+              <td class="mono">
+                <span class="liq-bar-bg"><span class="liq-bar-fill" style="width:${Math.min(100, s.noTrade)}%"></span></span>
+                ${s.noTrade.toFixed(1)}%
+              </td>
+              <td class="mono">${s.rollSd.toFixed(3)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+
+      tbl.querySelectorAll(".clickable-row").forEach(row => {
+        row.addEventListener("click", () => {
+          selectedTicker = row.dataset.ticker;
+          syncSelectedStock();
+          renderAll();
+        });
+      });
+    }
+
+    function renderSectorTable() {
+      const tbl = document.getElementById("sectorTable");
+      tbl.innerHTML = `
+        <thead>
+          <tr>
+            <th>Grupo Sectorial</th>
+            <th>Acciones</th>
+            <th>Beta MCO</th>
+            <th>Beta Dimson</th>
+            <th>Beta Semanal</th>
+            <th>% Sin Neg.</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${SECTORS.map(r => `
+            <tr class="${r.group === "Total muestra" ? "highlight-row" : ""}">
+              <td>${r.group}</td>
+              <td class="mono">${r.stocks}</td>
+              <td class="mono">${r.ols.toFixed(3)}</td>
+              <td class="mono">${r.dimson.toFixed(3)}</td>
+              <td class="mono">${r.weekly.toFixed(3)}</td>
+              <td class="mono">${r.noTrade.toFixed(1)}%</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+    }
+
+    function heatColor(v) {
+      if (v === null || v === undefined || Number.isNaN(v)) return "#f1f5f9";
+      if (v < 0) return "#bfdbfe";
+      if (v < 0.5) return "#dbeafe";
+      if (v < 0.9) return "#fef9c3";
+      if (v < 1.3) return "#fed7aa";
+      return "#fca5a5";
+    }
+
+    function renderHeatmap() {
+      const list = getFilteredStocks();
+      const tbl = document.getElementById("heatmapTable");
+      tbl.innerHTML = `
+        <thead>
+          <tr>
+            <th style="text-align:left">Ticker</th>
+            ${YEARS.map(y => `<th>${y}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(s => `
+            <tr>
+              <td class="mono" style="font-weight:700;text-align:left;background:#ffffff">${s.ticker}</td>
+              ${s.annual.map((val, idx) => {
+                const txt = val === null ? "&mdash;" : val.toFixed(2);
+                const ring = s.ticker === selectedTicker ? "outline: 2px solid #0f2942; z-index: 2;" : "";
+                return `<td class="mono" title="${s.ticker} (${YEARS[idx]}): ${val === null ? "Sin datos suficientes" : val.toFixed(2)}" style="background:${heatColor(val)};${ring}">${txt}</td>`;
+              }).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+    }
+
+    function renderCharts() {
+      const list = getFilteredStocks();
+      const labels = list.map(s => s.ticker);
+      const colors = list.map(s => s.ticker === selectedTicker ? "#0d9488" : "#1b3f63");
+
+      Object.values(charts).forEach(c => c.destroy());
+
+      // Gráfico 1: Estimadores
+      charts.est = new Chart(document.getElementById("estimatorChart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "MCO Diario", data: list.map(s => s.ols), backgroundColor: colors, borderRadius: 4 },
+            { label: "Dimson", data: list.map(s => s.dimson), backgroundColor: "rgba(217, 119, 6, 0.78)", borderRadius: 4 },
+            { label: "Semanal", data: list.map(s => s.weekly), backgroundColor: "rgba(37, 99, 235, 0.45)", borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top" } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: "Beta estimado" } }
+          }
+        }
+      });
+
+      // Gráfico 2: R2 vs % sin negociación
+      charts.r2 = new Chart(document.getElementById("r2LiquidityChart"), {
+        type: "scatter",
+        data: {
+          datasets: [{
+            label: "Acciones de la muestra",
+            data: list.map(s => ({ x: s.noTrade, y: s.r2, ticker: s.ticker, name: s.name })),
+            backgroundColor: list.map(s => s.ticker === selectedTicker ? "#e11d48" : "#0d9488"),
+            pointRadius: list.map(s => s.ticker === selectedTicker ? 8 : 5.5),
+            pointHoverRadius: 9
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.raw.ticker}: Sin neg. = ${ctx.raw.x}%, R² = ${ctx.raw.y.toFixed(3)}`
+              }
+            }
+          },
+          scales: {
+            x: { title: { display: true, text: "Días sin negociación (%)" } },
+            y: { min: 0, max: 0.35, title: { display: true, text: "Coeficiente de determinación (R²)" } }
+          }
+        }
+      });
+
+      // Gráfico 3: Subperíodos
+      charts.sub = new Chart(document.getElementById("subperiodChart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "2010–2019 (Pre-COVID)", data: list.map(s => s.p1), backgroundColor: "#64748b", borderRadius: 4 },
+            { label: "2020 (Pandemia COVID-19)", data: list.map(s => s.p2), backgroundColor: "#e11d48", borderRadius: 4 },
+            { label: "2021–2025 (Post-COVID)", data: list.map(s => s.p3), backgroundColor: "#0d9488", borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top" } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: "Beta MCO por subperíodo" } }
+          }
+        }
+      });
+
+      // Gráfico 4: Rango Flotante [Mín, Máx] + Media Móvil 250d
+      charts.roll = new Chart(document.getElementById("rollingStatsChart"), {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: "bar",
+              label: "Rango Beta Móvil 250d [Mín – Máx]",
+              data: list.map(s => [s.rollMin, s.rollMax]),
+              backgroundColor: list.map(s => s.ticker === selectedTicker ? "rgba(13, 148, 136, 0.35)" : "rgba(27, 63, 99, 0.22)"),
+              borderColor: list.map(s => s.ticker === selectedTicker ? "#0d9488" : "#1b3f63"),
+              borderWidth: 1.5,
+              borderRadius: 4
+            },
+            {
+              type: "line",
+              label: "Media Beta Móvil 250d",
+              data: list.map(s => s.rollMean),
+              borderColor: "#d97706",
+              backgroundColor: "#d97706",
+              pointRadius: 4,
+              showLine: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "top" },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  if (Array.isArray(ctx.raw)) {
+                    return `Rango móvil: [${ctx.raw[0].toFixed(3)} ; ${ctx.raw[1].toFixed(3)}]`;
+                  }
+                  return `Media móvil 250d: ${ctx.raw.toFixed(3)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: { title: { display: true, text: "Beta móvil (ventana 250 días)" } }
+          }
+        }
+      });
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderTable();
+      renderSectorTable();
+      renderHeatmap();
+      renderCharts();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initControls();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
