@@ -1,0 +1,22 @@
+\documentclass[24pt,a1paper,portrait]{tikzposter}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usetheme{Default}
+\definecolor{uncp}{RGB}{11,59,117}
+\colorlet{blocktitlebgcolor}{uncp}
+\colorlet{titlebgcolor}{uncp}
+\title{\parbox{0.92\linewidth}{\centering Estimación del beta variable en el tiempo: comparación de DCC-GARCH y ventana móvil en portafolios industriales de Turquía}}
+\author{Autores del artículo: Cihan Çobanoğlu}
+\institute{Póster elaborado por Emily Lady Quinto de la Cruz \quad|\quad Finanzas I (055D), UNCP, 2026-II}
+\date{}
+\begin{document}
+\maketitle
+\block{Referencia (APA 7)}{Çobanoğlu, C. (2025). Time-varying beta estimation: A comparison of DCC-GARCH and rolling-window methods in Turkish industry portfolios. \textit{Ege Akademik Bakış / Ege Academic Review, 25}(4), 753--768. https://doi.org/10.21121/eab.20250408}
+\block{Contexto y problema}{El beta del CAPM suele suponerse constante, pero puede cambiar en el tiempo. Existen varios métodos para estimar un beta variable, con distinta complejidad. El problema es si un modelo más complejo (DCC-GARCH) estima mejor el beta que una simple ventana móvil.}
+\block{Objetivo}{Comparar el desempeño del modelo DCC-GARCH y del estimador de ventana móvil para estimar betas variables en portafolios industriales de Turquía.}
+\block{Metodología y datos}{Datos diarios de 2004 a 2024 de portafolios industriales de Turquía. Se estiman betas variables con DCC-GARCH y con ventana móvil y se comparan sus resultados, entre ellos los alfas de Jensen.}
+\block{Resultados}{\begin{itemize}\item El DCC-GARCH no supera a la ventana móvil.\item La ventana móvil produce alfas de Jensen no significativos en más industrias.\end{itemize}}
+\block{Conclusiones}{Un método más complejo no necesariamente estima mejor el beta variable; la ventana móvil es una alternativa sólida y simple.}
+\block{Relevancia para mi artículo (beta de acciones peruanas)}{Respalda el uso de betas móviles de 250 días en mi artículo y su comparación con betas de un solo valor.}
+\end{document}

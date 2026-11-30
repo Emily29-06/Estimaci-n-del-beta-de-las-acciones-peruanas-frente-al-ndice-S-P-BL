@@ -1,0 +1,22 @@
+\documentclass[24pt,a1paper,portrait]{tikzposter}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usetheme{Default}
+\definecolor{uncp}{RGB}{11,59,117}
+\colorlet{blocktitlebgcolor}{uncp}
+\colorlet{titlebgcolor}{uncp}
+\title{\parbox{0.92\linewidth}{\centering Modelos de valoración de activos con autocodificador variacional y restricciones económicas}}
+\author{Autores del artículo: Xing Chen, Jun Wang y Rui Huang}
+\institute{Póster elaborado por Emily Lady Quinto de la Cruz \quad|\quad Finanzas I (055D), UNCP, 2026-II}
+\date{}
+\begin{document}
+\maketitle
+\block{Referencia (APA 7)}{Chen, X., Wang, J., y Huang, R. (2026). Variational autoencoder asset pricing models with economic restrictions. \textit{International Review of Economics \& Finance, 109}, Artículo 105402. https://doi.org/10.1016/j.iref.2026.105402}
+\block{Contexto y problema}{Los modelos de aprendizaje automático predicen bien los retornos, pero son difíciles de interpretar. El problema es conciliar el poder predictivo con la interpretación económica.}
+\block{Objetivo}{Proponer un modelo de valoración con autocodificador variacional y restricciones económicas (VAE-ER).}
+\block{Metodología y datos}{Autocodificador con regularización variacional que ancla los factores latentes a estados macroeconómicos sin usar variables macro como insumo directo; datos de renta variable de Estados Unidos.}
+\block{Resultados}{\begin{itemize}\item El VAE-ER supera a los referentes lineales y a autocodificadores estándar en R$^2$ predictivo fuera de muestra, coeficientes de información, razones de Sharpe y retornos acumulados de carteras largas y cortas.\item Las mejoras son robustas ante la dimensión de los factores, la construcción de carteras y el horizonte de predicción.\end{itemize}}
+\block{Conclusiones}{El modelo concilia el desempeño predictivo con restricciones económicas interpretables.}
+\block{Relevancia para mi artículo (beta de acciones peruanas)}{Ejemplo del uso de aprendizaje automático en valoración de activos; línea de extensión de mi trabajo.}
+\end{document}

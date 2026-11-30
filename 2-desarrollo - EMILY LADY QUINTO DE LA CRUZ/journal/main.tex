@@ -1,0 +1,472 @@
+% =============================================================================
+% Journal (artículo científico de aplicación) — Finanzas I (055D), Unidad II, UNCP 2026-II
+% Autora: Emily Lady Quinto de la Cruz · Código 2024200518K · Tema N.º 65
+% Formato: APA 7.ª edición (estilo aproximado sobre la clase article)
+% Compilar con pdfLaTeX (Overleaf: menú > Compiler > pdfLaTeX), dos pasadas.
+% =============================================================================
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\IfFileExists{spanish.ldf}{\usepackage[spanish]{babel}}{}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage[round,authoryear,comma]{natbib}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\Urlmuskip=0mu plus 1mu\relax
+
+\setlength{\parindent}{0.5in}
+\setlength{\parskip}{0pt}
+\doublespacing
+\setcounter{secnumdepth}{0}
+\setlength{\bibhang}{0.5in}
+\setlength{\bibsep}{0pt}
+
+% Encabezados APA: nivel 1 centrado y negrita; nivel 2 a la izquierda y negrita; nivel 3 negrita cursiva
+\titleformat{\section}{\normalfont\normalsize\bfseries\centering}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\itshape}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{0pt}
+\titlespacing*{\subsection}{0pt}{0pt}{0pt}
+\titlespacing*{\subsubsection}{0pt}{0pt}{0pt}
+
+% Encabezado de página (título abreviado a la izquierda, número de página a la derecha)
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small ESTIMACIÓN DEL BETA DE LAS ACCIONES PERUANAS}
+\rhead{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\headheight}{14.5pt}
+
+% Tablas y figuras estilo APA: número en negrita, título en cursiva, nota debajo
+\newcommand{\apatitulo}[3]{\par\noindent\textbf{#1 #2}\par\noindent\textit{#3}\par\vspace{0.4\baselineskip}}
+\newcommand{\apanota}[1]{\par\vspace{0.3\baselineskip}{\raggedright\noindent\small\textit{Nota.} #1\par}}
+
+\begin{document}
+
+% ------------------------------- Portada -------------------------------------
+\thispagestyle{empty}
+\begin{singlespace}
+\vspace*{1.2in}
+\begin{center}
+\textbf{Estimación del beta de las acciones peruanas frente al índice S\&P/BVL:\\
+evidencia con extracción automatizada de datos, 2010--2025}\\[2\baselineskip]
+Emily Lady Quinto de la Cruz\\[0.5\baselineskip]
+Facultad de Economía, Universidad Nacional del Centro del Perú\\
+Finanzas I (055D), V ciclo\\
+Docente: Dr. Ciro Iván Machacuay Meza\\
+Huancayo, Perú\\
+Noviembre de 2026\\[2\baselineskip]
+\parbox{0.85\textwidth}{\centering\textit{English title: Estimating the Beta of Peruvian Stocks against the S\&P/BVL Index: Evidence from Automated Data Extraction, 2010--2025}}
+\end{center}
+\end{singlespace}
+\newpage
+
+% ------------------------------- Resumen --------------------------------------
+\section{Resumen}
+\setlength{\parindent}{0in}
+Este artículo estima el beta de 18 acciones peruanas frente al Índice General Bursátil de la Bolsa de Valores de Lima (S\&P/BVL Peru General) con datos diarios de 2010 a 2025. La base de datos se construyó mediante extracción automatizada: los precios de las acciones provienen de la API de Yahoo Finance; el índice y el tipo de cambio, de la API de BCRPData, y la serie del índice se verificó con el rastreo de la tabla HTML del BCRP, con 100 \% de coincidencia en 4,107 días. Con 67,808 retornos logarítmicos diarios, el beta por mínimos cuadrados ordinarios (MCO) con errores HAC promedia 0.68 (entre 0.13 y 1.27) y solo dos acciones, Volcan y Buenaventura, superan la unidad. Como la negociación en la Bolsa de Lima es poco frecuente, se contrastó el beta con el estimador de Dimson, el beta semanal y el ajuste de Blume: el beta de Dimson promedia 0.80 y el semanal 0.83, lo que sugiere un sesgo a la baja del estimador MCO diario. Los betas por subperiodo y los betas móviles de 250 días muestran inestabilidad considerable (desviación estándar promedio de 0.34): en 2020 los betas de Credicorp, Buenaventura e Intercorp Financial Services subieron entre 0.7 y 1.1 puntos respecto de 2010--2019. Se concluye que un beta único para todo el periodo resume mal el riesgo sistemático de varias acciones, y se documenta un procedimiento reproducible para actualizarlo.
+
+\vspace{0.5\baselineskip}
+\hspace{0.5in}\textit{Palabras clave:} beta, CAPM, Bolsa de Valores de Lima, negociación no sincrónica, beta móvil, extracción automatizada de datos
+
+\newpage
+\begin{center}\textbf{Abstract}\end{center}
+This paper estimates the beta of 18 Peruvian stocks against the Lima Stock Exchange general index (S\&P/BVL Peru General) using daily data from 2010 to 2025. The dataset was built through automated extraction: stock prices come from the Yahoo Finance API, the index and the exchange rate come from the BCRPData API, and the index series was cross-checked against a scraped HTML table from the same source, with a 100\% match over 4,107 trading days. With 67,808 daily log returns, the OLS beta with HAC standard errors averages 0.68 (range 0.13 to 1.27), and only two stocks, Volcan and Buenaventura, exceed one. Because trading on the Lima exchange is infrequent, OLS betas were compared with Dimson betas, weekly betas, and Blume-adjusted betas: the average Dimson beta is 0.80 and the average weekly beta is 0.83, which suggests a downward bias in daily OLS estimates. Subperiod and 250-day rolling betas show considerable instability (average standard deviation of 0.34): in 2020 the betas of Credicorp, Buenaventura, and Intercorp Financial Services rose by 0.7 to 1.1 points relative to 2010--2019. A single full-sample beta summarizes the systematic risk of several stocks poorly, and a reproducible procedure is documented to update it.
+
+\vspace{0.5\baselineskip}
+\hspace{0.5in}\textit{Keywords:} beta, CAPM, Lima Stock Exchange, nonsynchronous trading, rolling beta, automated data extraction
+\newpage
+\setlength{\parindent}{0.5in}
+
+% ------------------------------- Título repetido ------------------------------
+\begin{center}\textbf{Estimación del beta de las acciones peruanas frente al índice S\&P/BVL:\\ evidencia con extracción automatizada de datos, 2010--2025}\end{center}
+
+\section{Introducción}
+El coeficiente beta resume cuánto se mueve el rendimiento de una acción cuando se mueve el mercado y, por eso, es una de las medidas de riesgo sistemático más usadas en finanzas. En el modelo de valoración de activos de capital (CAPM) de \citet{sharpe1964} y \citet{lintner1965}, el rendimiento esperado de un activo depende linealmente de su beta, y en la práctica el beta interviene en el costo del capital, en la evaluación de carteras y en la cobertura de riesgos. Estimarlo bien, entonces, no es un asunto menor: un beta mal medido distorsiona el costo de capital que usa una empresa o el riesgo que cree asumir un inversionista.
+
+Estimarlo bien es especialmente difícil en mercados pequeños como el peruano. La Bolsa de Valores de Lima (BVL) tiene pocas acciones que se negocian con regularidad, de modo que muchos títulos pasan días sin transacciones y su precio se arrastra de la sesión anterior. Cuando eso ocurre, el retorno diario de la acción reacciona al mercado con retraso, y el beta estimado por mínimos cuadrados queda sesgado a la baja \citep{scholes1977, dimson1979}. A esto se suma una segunda duda, de naturaleza distinta: el beta no tiene por qué ser constante en el tiempo. Una crisis, un ciclo de precios de metales o un cambio en la composición del negocio pueden modificarlo, y un solo número para quince años puede ocultar esa variación.
+
+Este trabajo estima el beta de 18 acciones peruanas frente al Índice General Bursátil de la BVL con datos diarios de 2010 a 2025 y evalúa ambas dudas. El objetivo general es estimar y comparar el beta de las acciones frente al índice con distintos estimadores y examinar su estabilidad en el tiempo. Los objetivos específicos son: (a) estimar el beta por MCO con errores robustos a la autocorrelación y heterocedasticidad; (b) comparar ese beta con el estimador de Dimson, el beta semanal y el ajuste de Blume; (c) estimar betas por subperiodo y por año, con atención al año 2020; y (d) medir la inestabilidad del beta mediante ventanas móviles de 250 días.
+
+Las preguntas que guían el trabajo son tres. Primera: ¿qué tan sensible es cada acción al movimiento del índice y cuántas acciones amplifican al mercado (beta mayor que uno)? Segunda: ¿cambia el beta de manera importante cuando se corrige por la baja frecuencia de negociación o cuando se usan retornos semanales? Tercera: ¿se mantuvo estable el beta a lo largo de quince años, y en particular durante 2020, el año de la pandemia de COVID-19? Las respuestas se presentan de manera descriptiva y con intervalos de confianza, sin pretender establecer causas.
+
+Hay además un propósito metodológico. Los datos no se descargaron a mano: se obtuvieron con código propio que consume interfaces de programación de aplicaciones (API) y rastrea una página institucional, de modo que cualquiera pueda reproducir la base y actualizarla. El procedimiento, con sus verificaciones y su registro de ejecución, se describe en la sección de materiales y métodos y en el anexo.
+
+El resto del artículo se organiza así. Primero se revisan los antecedentes sobre el modelo de mercado, la negociación no sincrónica y la estabilidad del beta. Luego se describen los datos y los métodos. Después se presentan los resultados, se discuten sus implicancias y limitaciones, y se concluye.
+
+\section{Antecedentes}
+\subsection{El modelo de mercado y el beta}
+El CAPM predice que el rendimiento esperado en exceso de un activo es proporcional a su beta, definido como la covarianza entre el rendimiento del activo y el del mercado dividida por la varianza del rendimiento del mercado \citep{sharpe1964, lintner1965}. En la práctica, el beta se estima con la regresión de los retornos de la acción sobre los retornos de un índice amplio, conocida como modelo de mercado. La evidencia empírica posterior discutió qué tan bien el beta explica las diferencias de rendimiento entre acciones: \citet{famamacbeth1973} propusieron el procedimiento de dos pasos que se volvió estándar para contrastar el modelo, y \citet{famafrench1992} concluyeron que, en el periodo que estudiaron, el beta por sí solo no explicaba los rendimientos promedio de las acciones de Estados Unidos. Estas discusiones no restan utilidad práctica al beta como medida de sensibilidad al mercado, que es el uso que se le da en este trabajo.
+
+Una cuestión práctica es la frecuencia de los retornos. Estimar el beta con retornos diarios, semanales o mensuales produce valores distintos, un fenómeno conocido como efecto de intervalo. \citet{agrrawal2022} comparan betas calculados con retornos diarios, semanales y mensuales para las acciones del índice Russell 1000 entre 2000 y 2021, y concluyen que los betas diarios y semanales predicen mejor los rendimientos del periodo siguiente que el beta mensual de cinco años que usan habitualmente los proveedores de datos. Su resultado respalda comparar, como se hace aquí, el beta diario con el semanal.
+
+\subsection{Negociación no sincrónica y ajustes del beta}
+En un mercado donde las acciones no se negocian todos los días, el precio de cierre de un título ilíquido refleja información que llegó al mercado antes, y su retorno diario queda desfasado respecto del índice. \citet{scholes1977} demostraron que ese desfase sesga el beta estimado por MCO y propusieron un estimador basado en los coeficientes de los retornos del mercado contemporáneo, rezagado y adelantado. \citet{dimson1979} planteó una versión más simple: incluir en la regresión rezagos y adelantos del retorno del mercado y sumar los coeficientes. Esta es la corrección que se aplica en este trabajo, con un rezago y un adelanto. En el caso de títulos con poca negociación, ambos autores esperan un beta MCO menor que el beta verdadero.
+
+Existen también ajustes que no atacan la causa del sesgo sino la incertidumbre del estimador. \citet{blume1971} observó que los betas de una acción tienden a acercarse a uno de un periodo al siguiente y propuso corregirlos con una combinación lineal entre el beta estimado y uno; \citet{vasicek1973} formalizó una idea parecida con un enfoque bayesiano. El ajuste de Blume más usado pondera el beta estimado en dos tercios y la unidad en un tercio, y esa es la forma que se aplica aquí como contraste. \citet{meyer2024} evalúa la calidad predictiva del beta de Blume, del beta de Vasicek y del beta ajustado simple (dos tercios del beta estimado más un tercio de uno) con diez acciones del índice alemán DAX, y encuentra que los tres métodos tienden a mejorar el pronóstico del beta respecto del beta sin ajustar en el periodo completo, y que el beta ajustado simple da los mejores valores. Su resultado respalda comparar el beta con su versión ajustada, aunque su muestra es pequeña y de un solo mercado.
+
+\subsection{Estabilidad temporal del beta}
+El modelo de mercado supone un beta constante, pero eso es una simplificación. Las ventanas móviles son una forma directa de observar la inestabilidad: se estima el beta con las últimas $T$ observaciones y se desplaza la ventana. \citet{agrrawal2022} subrayan que la longitud de la ventana y la frecuencia de los retornos cambian el beta estimado y su capacidad de predicción, lo que obliga a declarar y justificar esos parámetros. En este trabajo se usa una ventana de 250 días bursátiles, equivalente aproximadamente a un año, y se complementa con betas por año calendario y por subperiodo para contrastar el periodo de la pandemia de COVID-19 con los años anteriores y posteriores.
+
+Sobre cómo estimar un beta variable, \citet{cobanoglu2025} compara el estimador de ventana móvil con el modelo DCC-GARCH en portafolios industriales de Turquía con datos diarios de 2004 a 2024, y concluye que, pese a su mayor complejidad, el DCC no supera a la ventana móvil, que produce alfas de Jensen no significativos en más industrias. Este resultado respalda el enfoque de ventana móvil que se usa aquí. \citet{sandoval2026} estiman alfas y betas dinámicos con un filtro de Kalman, dentro de un marco de cinco factores, para 47 mercados internacionales durante y después del COVID-19, y encuentran neutralidad de las innovaciones de política macroeconómica en 44 de ellos, con desviaciones localizadas en la República Checa, India y México.
+
+\subsection{Evidencia reciente sobre persistencia, liquidez y anomalías del beta}
+La literatura reciente confirma que el beta depende de decisiones de estimación y cambia con las condiciones del mercado. \citet{caporale2024} examinan la persistencia de los betas realizados de las diez mayores empresas del Dow Jones entre 2000 y 2020, con métodos de integración fraccional, y encuentran que son muy persistentes a frecuencia diaria y semanal, con alguna reversión a la media débil a frecuencia mensual; sus resultados confirman la sensibilidad del beta a la frecuencia y al número de observaciones. En el mercado de Johannesburgo, \citet{segojane2022} documentan una anomalía del beta (las acciones de mayor riesgo no ganan más) y una pendiente negativa de la línea del mercado de valores, pero la anomalía desaparece al controlar por la volatilidad idiosincrática y por los efectos adversos del COVID-19 en el periodo extendido, lo que sugiere que el beta no es el único determinante del riesgo. Para cinco mercados asiáticos entre 1999 y 2021, \citet{rakhyani2025} muestran que las estrategias basadas en el beta y en otros riesgos tienen un desempeño que varía en el tiempo: las de apostar contra el riesgo funcionan solo en las caídas del mercado.
+
+Varios trabajos recientes examinan directamente la estabilidad y la dependencia del horizonte del beta. \citet{ejaz2024} relacionan la opacidad de las empresas con la dependencia de la frecuencia del beta, estimado con transformadas wavelet para empresas pequeñas y grandes, y encuentran que en las grandes la opacidad se asocia positivamente con esa dependencia en todas las frecuencias, mientras que en las pequeñas la relación es significativa solo en las frecuencias bajas (horizontes largos). \citet{mikolajek2023} analiza 57 empresas del índice polaco WIG-ESG con rendimientos diarios entre septiembre de 2019 y junio de 2022 y, con las pruebas de Chow, CUSUM y de rachas de Wald--Wolfowitz aplicadas a betas de ventana móvil, concluye que los betas son inestables en la mayoría de las empresas (93\,\% de los casos de inestabilidad de corto plazo según la prueba de Chow y 100\,\% según la de rachas). Con datos diarios de enero de 2013 a junio de 2026 de dos bancos y dos aseguradoras marroquíes, \citet{laabidi2026} comparan un beta que varía en el tiempo y en la frecuencia, derivado de la coherencia wavelet, con el beta MCO estático y con betas móviles de 60 días, y concluyen que un solo beta MCO representa mal el riesgo sistemático en la mayoría de los horizontes: los bancos están fuertemente integrados con el mercado, mientras que las aseguradoras muestran una exposición débil e intermitente.
+
+La liquidez también importa para el riesgo y el rendimiento. \citet{paul2025} estudian la relación entre la iliquidez del mercado y los rendimientos en Alemania, el Reino Unido y Estados Unidos entre 1999 y 2022, y concluyen que la iliquidez sigue siendo un factor significativo, sobre todo al distinguir periodos estables y de crisis. Por otra parte, \citet{moraisfrancisco2026} separan el beta en una sensibilidad a las alzas del mercado y otra a las caídas, con 9,643 empresas de 89 países, y hallan que un mayor desempeño ambiental, social y de gobernanza se asocia con mayor riesgo sistemático, con un efecto especialmente fuerte en mercados alcistas. Entre las alternativas al CAPM, \citet{kolari2022} encuentran que el modelo ZCAPM supera al CAPM y a los modelos de tres factores de Fama y French y de cuatro factores de Carhart en pruebas de corte transversal con datos de Estados Unidos de 1927 a 2020.
+
+En otros mercados emergentes y en mercados desarrollados hay evidencia complementaria sobre el riesgo y los retornos. \citet{cam2024} estudian acciones de Borsa Istanbul con regresiones de Fama--MacBeth y datos de panel, y encuentran una relación positiva entre el riesgo idiosincrático y los retornos y una negativa entre la volatilidad del mercado y los retornos; entre los determinantes, el beta y los índices de gobernanza corporativa tienen efectos negativos sobre los retornos. \citet{ozdemir2025} usan modelos E-GARCH-X, GJR-GARCH-X y BEKK-GARCH-X con datos diarios de Borsa Istanbul de 2004 a 2024 y hallan que la atención anormal de los inversionistas, medida con búsquedas en Google, predice positivamente la volatilidad, incluso al controlar por los factores del CAPM y de los modelos de tres factores de Fama y French y de cuatro de Carhart. \citet{piccoli2025} documenta que esa atención predice negativamente los retornos de la estrategia de apostar contra el beta, tanto en Estados Unidos como en los demás países del G7. Por último, \citet{usman2023} estima la contribución de 25 grandes bancos de Estados Unidos al riesgo sistémico del sector financiero entre 1997 y 2021 con VaR, CoVaR y mínimos cuadrados en dos etapas, y halla que los bancos que contribuyen más al riesgo sistémico tienen menores retornos futuros en promedio.
+
+Una línea reciente usa aprendizaje automático. \citet{owen2026} estiman covarianzas variables en el tiempo con una red LSTM y hallan un precio positivo y significativo del riesgo de covarianza mundial; \citet{chen2026} y \citet{zhu2025} proponen modelos de factores latentes con autocodificadores y redes neuronales profundas para el mercado de Estados Unidos y el chino, respectivamente, y \citet{ibrahim2026} combinan modelos GARCH y aprendizaje profundo para predecir la volatilidad de acciones del Medio Oriente y el norte de África con datos de 1,596 empresas entre 2010 y 2024. Ninguno de estos trabajos estima el beta en un mercado de baja liquidez como el peruano, lo que deja un espacio para este artículo.
+
+\subsection{Datos del mercado peruano y extracción automatizada}
+Una parte de la información financiera peruana se publica en portales institucionales que ofrecen tablas o interfaces de consulta. El Banco Central de Reserva del Perú (BCRP) publica en su portal BCRPData series diarias del Índice General Bursátil de la BVL y del tipo de cambio interbancario \citep{bcrp2026}, y existen servicios que publican precios históricos de títulos que cotizan en la BVL, como Yahoo Finance \citep{yahoo2026}. Construir la base con código que consume esas fuentes, en lugar de transcribir tablas, permite registrar cuándo y cómo se extrajo cada dato, verificar su coincidencia entre fuentes y repetir el proceso con otras fechas de corte.
+
+Para el mercado peruano, \citet{huaman2025} estudian cuatro empresas industriales cotizadas en la BVL y encuentran que la rentabilidad sobre el patrimonio (ROE) predice el valor económico agregado (EVA) en todas ellas, mientras que el costo promedio ponderado de capital (WACC) muestra una relación débil con las variables estudiadas. Aunque no estiman betas, su trabajo ilustra el interés por medir el costo del capital en empresas peruanas, para el cual el beta es un insumo en el enfoque del CAPM.
+
+\section{Materiales y métodos}
+\subsection{Fuentes de datos y procedimiento de extracción}
+La base se construyó con tres vías automatizadas de extracción, programadas en R \citep{rcore2025}, con una ventana fija del 1 de enero de 2010 al 31 de diciembre de 2025.
+
+\textit{Precios de las acciones.} Se consultó el punto de acceso público de series históricas de Yahoo Finance para 34 acciones candidatas con sufijo .LM (cotizadas en la BVL) y se obtuvieron precios de cierre ajustados por dividendos y volumen diario \citep{yahoo2026}. Las consultas incluyeron una pausa de dos segundos entre solicitudes y un identificador de usuario del proyecto; las respuestas originales se guardaron intactas.
+
+\textit{Índice y tipo de cambio.} Se consultó la API de BCRPData para el Índice General Bursátil BVL (serie diaria PD38026MD) y para el tipo de cambio interbancario venta (serie PD04638PD) \citep{bcrp2026}. El índice que publica el BCRP es el de la BVL; en este trabajo se lo trata como el S\&P/BVL Peru General, que es el índice general de la bolsa. Yahoo Finance no ofrece historia del símbolo del índice (la consulta devuelve error 404), por lo que el docente autorizó esta fuente sustituta, y el hecho quedó documentado en el archivo de incidencias de la fuente.
+
+\textit{Verificación por rastreo.} Como control independiente, se rastreó la tabla HTML pública de BCRPData para la misma serie del índice, con selectores sobre las celdas de periodo y de dato, y se contrastó con la serie obtenida por la API.
+
+Todos los datos crudos se conservan sin modificar. Las rutas de los archivos, los parámetros y el registro de cada extracción (fecha, hora, código HTTP y número de filas) se incluyen en el repositorio del trabajo (anexo A).
+
+\subsection{Procesamiento y muestra}
+Los precios de Yahoo Finance se convirtieron a fecha local con el desfase horario informado por la fuente. Se conservaron las acciones con al menos 2,500 días con precio en la ventana y se tomaron las de mayor cobertura, hasta un máximo de 18. De las 34 candidatas, respondieron con historia suficiente 18 acciones; las demás devolvieron error 404 o no cumplieron la cobertura mínima. Se calcularon retornos logarítmicos diarios, $r_t = \ln(P_t / P_{t-1})$, solo entre sesiones consecutivas del calendario del índice, de modo que no se forman retornos que atraviesan días faltantes.
+
+Yahoo Finance no informa la moneda de cotización de estas acciones. Cuatro de ellas, Credicorp (BAP), Buenaventura (BVN), Southern Copper (SCCO) e Intercorp Financial Services (IFS), cotizan en dólares estadounidenses, como indica el nivel de sus precios, que corresponde al de sus cotizaciones en dólares; para ellas el retorno en soles se obtuvo sumando la variación logarítmica del tipo de cambio interbancario venta. Las demás cotizan en soles. Esta clasificación se declara como parámetro en el código. El índice está expresado en soles.
+
+Se marcaron como atípicos los valores que forman un pico que se revierte (un retorno extremo seguido de otro de signo contrario que devuelve el nivel inicial), con umbrales de 30\,\% para las acciones y de 8\,\% para el índice. El procedimiento marcó tres valores (Tabla~3), que se excluyeron del cálculo de retornos sin alterar los datos crudos. Entre ellos está el valor del índice del 21 de junio de 2024, que coincide con el de 21 de junio de 2023 y contradice los de los días vecinos.
+
+Se definió como día sin negociación aquel con volumen cero o ausente. Como Yahoo Finance reporta una fila por cada sesión de la bolsa, en esos días el precio se arrastra del día anterior y el retorno de la acción es nulo, lo que puede subestimar su covarianza con el mercado.
+
+\subsection{Estimación del beta}
+Para cada acción $i$ se estimó el modelo de mercado por MCO:
+\begin{equation}
+r_{i,t} = \alpha_i + \beta_i\, r_{m,t} + \varepsilon_{i,t},
+\end{equation}
+donde $r_{i,t}$ es el retorno logarítmico diario de la acción en soles y $r_{m,t}$ el del índice. El modelo se estima con retornos y no con retornos en exceso de la tasa libre de riesgo, que a frecuencia diaria es pequeña en relación con la variabilidad del retorno de las acciones. Los errores estándar se calcularon con el estimador de Newey--West \citep{neweywest1987}, con cinco rezagos, mediante el paquete \textit{sandwich} \citep{zeileis2004}.
+
+El beta de Dimson se obtuvo al estimar
+\begin{equation}
+r_{i,t} = \alpha_i + \beta_{i}^{-1}\, r_{m,t-1} + \beta_{i}^{0}\, r_{m,t} + \beta_{i}^{+1}\, r_{m,t+1} + \varepsilon_{i,t},
+\end{equation}
+y sumar los tres coeficientes, $\beta_i^{D} = \beta_i^{-1} + \beta_i^{0} + \beta_i^{+1}$ \citep{dimson1979}. El beta semanal usa retornos semanales (suma de los retornos logarítmicos de la semana ISO) de semanas con al menos tres sesiones. El beta de Blume es $\beta_i^{B} = \tfrac{2}{3}\hat{\beta}_i + \tfrac{1}{3}$ \citep{blume1971}.
+
+\subsection{Subperiodos, betas anuales y betas móviles}
+Los betas por subperiodo se estimaron por MCO en tres tramos: 2010--2019, 2020 (año de la pandemia de COVID-19) y 2021--2025. Los betas anuales usan los retornos de cada año calendario con al menos 60 observaciones. Los betas móviles se calcularon con una ventana de 250 días bursátiles como la covarianza entre los retornos de la acción y del índice dividida por la varianza de los retornos del índice, con el paquete \textit{zoo} \citep{zeileis2005}. La inestabilidad se resume con la desviación estándar, el mínimo y el máximo del beta móvil de cada acción.
+
+\subsection{Reproducibilidad y ética de la extracción}
+Los parámetros de la consulta (fechas de inicio y corte, símbolos y códigos de serie) están declarados como constantes, y el archivo procesado lleva su código SHA-256 para verificar su integridad. Se respetaron las reglas de rastreo: se revisó el archivo \textit{robots.txt} del portal, se usó un identificador de usuario, y se dejó una pausa de al menos dos segundos entre solicitudes. Solo se extrajo información pública y agregada; no se extrajeron datos personales. Todo el análisis, las tablas y las figuras de este artículo se generan con el código de la carpeta del proyecto, y la ejecución en otro equipo reproduce la base dentro del rango de revisión que hagan las fuentes.
+
+\section{Resultados}
+\subsection{Muestra y verificación de las fuentes}
+La Tabla~1 describe las 18 acciones de la muestra. En conjunto suman 67,808 retornos diarios con acción e índice disponibles. Todas cubren de enero de 2010 a diciembre de 2025, salvo InRetail Perú, que aparece en octubre de 2012. La proporción de días sin negociación va de 7.2\,\% (Volcan) a 64.5\,\% (Austral Group); seis acciones superan 20\,\% (Austral Group, Atacocha, Backus, Unacem, Siderperú y Luz del Sur), lo que muestra cuán disímil es la liquidez dentro de la muestra.
+
+\begin{table}[!htbp]
+\begin{singlespace}
+\apatitulo{Tabla}{1}{Muestra de acciones, moneda de cotización y días sin negociación}
+\centering\footnotesize
+\input{tablas/t1_muestra}
+\apanota{Los tickers corresponden a Yahoo Finance sin el sufijo .LM. $N$ es el número de retornos diarios válidos de cada acción. El sector es una clasificación propia según la actividad principal de la empresa. \% sin neg. es la proporción de días con volumen nulo o ausente.}
+\end{singlespace}
+\end{table}
+
+La serie del índice obtenida por API y la obtenida por rastreo de la tabla HTML coinciden en los 4,107 días comunes, con una tolerancia de 0.05 puntos, que es el redondeo a un decimal de la página (Tabla~2). Esto respalda la integridad de la serie del índice, que es la variable de referencia de todos los betas.
+
+\begin{table}[!htbp]
+\begin{singlespace}
+\apatitulo{Tabla}{2}{Verificación del Índice General Bursátil BVL: API frente a rastreo HTML}
+\centering\footnotesize
+\input{tablas/t6_validacion}
+\apanota{Fuente: BCRPData, serie PD38026MD. La API informa dos decimales y la página HTML, uno; por eso se admite una diferencia de hasta 0.05 puntos.}
+\end{singlespace}
+\end{table}
+
+\begin{table}[!htbp]
+\begin{singlespace}
+\apatitulo{Tabla}{3}{Valores atípicos detectados y excluidos del cálculo de retornos}
+\centering\footnotesize
+\input{tablas/t7_atipicos}
+\apanota{Pico que se revierte: retorno mayor que el umbral (30\,\% en acciones, 8\,\% en el índice) seguido de otro de signo contrario que devuelve el nivel previo. El dato crudo no se modifica. Los tickers de acciones se muestran sin el sufijo .LM.}
+\end{singlespace}
+\end{table}
+
+\subsection{Betas estimados por MCO y su corrección}
+La Tabla~4 y la Figura~1 presentan los betas por acción. El beta por MCO con errores HAC promedia 0.68 (mediana 0.74) y va de 0.13 (Backus) a 1.27 (Volcan). Solo dos acciones superan la unidad: Volcan (1.27) y Buenaventura (1.10). Todos los betas son estadísticamente distintos de cero al 1\,\% (el menor estadístico $t$ es 3.65, el de Backus). El poder explicativo del índice es modesto: el $R^2$ va de 0.01 a 0.31 y promedia 0.14, y el mayor corresponde a Credicorp (0.31).
+
+\begin{table}[!htbp]
+\begin{singlespace}
+\apatitulo{Tabla}{4}{Betas por acción según cuatro estimadores, 2010--2025}
+\centering\footnotesize
+\input{tablas/t2_betas}
+\apanota{$\beta$ MCO: modelo de mercado con retornos logarítmicos diarios en soles; EE (HAC): error estándar de Newey--West con cinco rezagos; $\beta$ Dimson: suma de los coeficientes del índice contemporáneo, con un rezago y un adelanto; $\beta$ semanal: retornos semanales; $\beta$ Blume: $\tfrac{2}{3}\hat{\beta} + \tfrac{1}{3}$. Las acciones se ordenan por el beta MCO. Los tickers se muestran sin el sufijo .LM.}
+\end{singlespace}
+\end{table}
+
+\begin{figure}[!htbp]
+\begin{singlespace}
+\apatitulo{Figura}{1}{Betas por MCO y de Dimson con intervalos de confianza del 95\,\%}
+\centering
+\includegraphics[width=0.82\linewidth,height=0.44\textheight,keepaspectratio]{figuras/fig4_betas_mco_dimson.png}
+\apanota{Puntos: estimaciones. Barras: intervalos de confianza al 95\,\% con errores HAC. La línea discontinua marca $\beta = 1$. Elaboración propia con datos de Yahoo Finance y BCRPData.}
+\end{singlespace}
+\end{figure}
+
+El beta promedio por grupo de empresas sigue un patrón reconocible (Tabla~5). Las seis mineras de la muestra promedian 0.96, las dos financieras 0.77, las cinco industriales 0.65, las tres de consumo 0.39 y las otras dos (Luz del Sur y Austral Group) 0.26. Las mineras son también las que más suben cuando se corrige el beta: el promedio de Dimson de ese grupo es 1.12, mayor que uno. Esta es una descripción de la muestra, con pocas acciones por grupo, y no un contraste de que el sector determine el beta.
+
+\begin{table}[!htbp]
+\begin{singlespace}
+\apatitulo{Tabla}{5}{Betas promedio por grupo de empresas}
+\centering\footnotesize
+\input{tablas/t8_sectores}
+\apanota{Promedios simples de los betas de cada grupo (clasificación propia de la Tabla~1). \% sin neg.: promedio de la proporción de días sin negociación.}
+\end{singlespace}
+\end{table}
+
+La Tabla~6 compara los estimadores. El beta de Dimson es en promedio 0.12 mayor que el de MCO (0.80 frente a 0.68) y lleva a cuatro acciones por encima de uno (Volcan 1.40, Atacocha 1.19, Buenaventura 1.17 y Minsur 1.07). El beta semanal es todavía mayor (0.83) y deja cinco acciones por encima de uno. La corrección de Dimson es grande en algunas acciones y casi nula en otras: Atacocha sube 0.29 (de 0.90 a 1.19), Minsur 0.24, Siderperú 0.19 y Cerro Verde 0.18, mientras que Credicorp (0.887 frente a 0.885) y Southern Copper (0.891 frente a 0.912) apenas cambian. La relación con la proporción de días sin negociación es débil: Atacocha, con 36.3\,\% de días sin negociación, tiene el mayor ajuste; pero Austral Group, con 64.5\,\%, sube solo 0.08, y Backus (32.0\,\%) sube 0.03. La correlación de rangos de Spearman entre el ajuste y el porcentaje de días sin negociación de las 18 acciones es 0.12. El ajuste de Blume comprime los betas hacia uno: el rango pasa a 0.42--1.18 y la media a 0.79.
+
+\begin{table}[!htbp]
+\begin{singlespace}
+\apatitulo{Tabla}{6}{Resumen de los betas de las 18 acciones por estimador}
+\centering\footnotesize
+\input{tablas/t3_resumen_estimadores}
+\apanota{La última columna cuenta las acciones con beta mayor que uno.}
+\end{singlespace}
+\end{table}
+
+\subsection{Betas por subperiodo y por año}
+La Tabla~7 muestra los betas por subperiodo. En promedio simple, el beta pasa de 0.65 en 2010--2019 a 0.69 en 2020 y a 0.73 en 2021--2025, un cambio moderado que esconde movimientos grandes de signo opuesto entre acciones. En 2020 ocho de las 18 acciones tienen un beta mayor que el de 2010--2019. Las alzas más fuertes se dan en Credicorp (de 0.59 a 1.49), Buenaventura (de 0.78 a 1.52), Intercorp Financial Services (de 0.35 a 1.44) y Southern Copper (de 0.72 a 1.11); las caídas más marcadas, en Siderperú (de 0.99 a 0.42), Minsur (de 0.93 a 0.37) y Atacocha (de 1.17 a 0.75). Las cuatro acciones que cotizan en dólares ocupan los primeros lugares entre las alzas, lo que no permite distinguir qué parte del aumento proviene de la sensibilidad al mercado local y qué parte de la conversión a soles (sección de discusión). Entre 2021 y 2025, los betas de Credicorp (1.21), Buenaventura (1.51) y Southern Copper (1.12) siguen por encima de sus valores previos a 2020, mientras que el de Atacocha desciende a 0.44 y el de Volcan sube a 1.49.
+
+\begin{table}[!htbp]
+\begin{singlespace}
+\apatitulo{Tabla}{7}{Betas por MCO por subperiodo}
+\centering\footnotesize
+\input{tablas/t4_subperiodos}
+\apanota{Cada beta se estima con los retornos diarios en soles del subperiodo. 2020 es el año de la pandemia de COVID-19. Los tickers se muestran sin el sufijo .LM.}
+\end{singlespace}
+\end{table}
+
+La Figura~2 muestra el beta por acción y por año como mapa de calor. El beta promedio entre acciones fue 0.57 en 2010, subió a 0.90 en 2018, bajó a 0.69 en 2020, volvió a 0.95 en 2021 y cayó a 0.46 en 2023, antes de quedar en 0.54 en 2025. De los 285 betas anuales estimados, 66 (23.2\,\%) superan la unidad y 15 son negativos, concentrados en acciones de baja sensibilidad como Backus y Austral Group; el valor más bajo es $-0.18$ (Siderperú, 2023). Los valores más altos corresponden a Volcan (2.15 en 2016) y a Buenaventura (1.93 en 2025). La mediana de los betas anuales fue 0.22, 0.33 y 0.21 en 2023, 2024 y 2025, es decir, la mayoría de las acciones, salvo las mineras y las financieras que cotizan en dólares, se movió poco con el índice en los últimos años de la muestra.
+
+\begin{figure}[!htbp]
+\begin{singlespace}
+\apatitulo{Figura}{2}{Mapa de calor del beta anual por acción, 2010--2025}
+\centering
+\includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figuras/fig1_mapa_calor_beta_anual.png}
+\apanota{Cada celda es el beta por MCO del año para la acción. Escala divergente centrada en $\beta = 1$ (blanco--amarillo); azul indica menor sensibilidad al índice y rojo, mayor. Las celdas vacías corresponden a años sin datos (InRetail Perú comienza en octubre de 2012). Acciones ordenadas por el beta MCO de todo el periodo.}
+\end{singlespace}
+\end{figure}
+
+La Tabla~8 resume la distribución de los betas anuales. El número de acciones con beta mayor que uno va de cero en 2010 y 2011 a once en 2021, y el valor máximo anual supera 1.8 en nueve de los dieciséis años. La dispersión entre acciones es amplia en todos los años, y por eso el promedio simple oculta con frecuencia situaciones muy distintas entre acciones.
+
+\begin{table}[!htbp]
+\begin{singlespace}
+\apatitulo{Tabla}{8}{Distribución de los betas anuales de las acciones}
+\centering\footnotesize
+\input{tablas/t9_anual}
+\apanota{Estadísticos de los betas por MCO de cada año calendario entre las acciones con al menos 60 observaciones en el año. La última columna es el número de acciones con beta mayor que uno.}
+\end{singlespace}
+\end{table}
+
+\subsection{Estabilidad del beta móvil}
+La Figura~3 muestra el beta móvil de 250 días de cada acción y la Tabla~9 resume su variación. La desviación estándar del beta móvil promedia 0.34. La acción con beta más inestable es Atacocha, con desviación estándar de 0.66 y un beta móvil que va de $-0.05$ a 2.46; le siguen Siderperú (0.50), Buenaventura (0.48), Volcan (0.46) y Southern Copper (0.45). Las más estables son Backus (0.16), Luz del Sur (0.17), Pacasmayo (0.17) e InRetail Perú (0.19), pero lo son porque su beta es siempre bajo. En el conjunto, el beta móvil toma valores desde $-0.35$ (Siderperú) hasta 2.46 (Atacocha). En varias acciones (Siderperú, Cerro Verde, Corporación Aceros Arequipa y Minsur) el beta móvil sube hasta 1.5--1.8 en 2013--2018 y desciende por debajo de 0.5 en los años recientes.
+
+\begin{table}[!htbp]
+\begin{singlespace}
+\apatitulo{Tabla}{9}{Estabilidad del beta móvil de 250 días}
+\centering\footnotesize
+\input{tablas/t5_beta_movil}
+\apanota{Estadísticos del beta móvil de cada acción sobre todas las ventanas disponibles. La ventana es de 250 días bursátiles. Desv. est.: desviación estándar. Los tickers se muestran sin el sufijo .LM.}
+\end{singlespace}
+\end{table}
+
+\begin{figure}[!htbp]
+\begin{singlespace}
+\apatitulo{Figura}{3}{Betas móviles de 250 días por acción}
+\centering
+\includegraphics[width=0.88\linewidth,height=0.46\textheight,keepaspectratio]{figuras/fig3_betas_moviles.png}
+\apanota{La línea discontinua marca $\beta = 1$. Los paneles se ordenan por el beta MCO de todo el periodo, de menor a mayor. La primera ventana de cada acción aparece 250 días después de su primera observación.}
+\end{singlespace}
+\end{figure}
+
+\subsection{Co-movimiento entre acciones}
+La Figura~4 presenta la correlación entre los retornos diarios en soles de las acciones. Sobre los 153 pares, la correlación promedia 0.22 (mediana 0.22) y va de 0.02 (Austral Group y Unacem) a 0.53 (Credicorp e Intercorp Financial Services). Los pares con mayor correlación comparten sector: Credicorp e Intercorp Financial Services (0.53), Cerro Verde y Minsur (0.42), Minsur y Volcan (0.42), y Credicorp y Southern Copper (0.42). La correlación baja entre la mayoría de los pares es coherente con el $R^2$ bajo de los modelos de mercado: el índice explica una parte pequeña de los movimientos diarios de cada acción.
+
+\begin{figure}[!htbp]
+\begin{singlespace}
+\apatitulo{Figura}{4}{Mapa de calor de las correlaciones entre los retornos diarios de las acciones}
+\centering
+\includegraphics[width=0.82\linewidth,height=0.44\textheight,keepaspectratio]{figuras/fig2_mapa_calor_correlaciones.png}
+\apanota{Correlaciones de Pearson por pares con retornos logarítmicos diarios en soles, 2010--2025. Las acciones se ordenan por agrupamiento jerárquico para acercar las más correlacionadas.}
+\end{singlespace}
+\end{figure}
+
+\section{Discusión}
+Los resultados indican, primero, que el beta diario por MCO de las acciones de la muestra es bajo y probablemente subestima la sensibilidad al mercado. El promedio de 0.68 está por debajo de uno, y las correcciones por negociación no sincrónica (Dimson) y por frecuencia (semanal) lo elevan a 0.80 y 0.83. Esto es coherente con lo que anticipan \citet{scholes1977} y \citet{dimson1979} y con la idea de que el beta depende de la frecuencia de los retornos \citep{agrrawal2022}. La elección de una ventana móvil tiene respaldo en \citet{cobanoglu2025}, quien halla que el modelo DCC-GARCH, más complejo, no supera a ese enfoque en portafolios industriales turcos. Sin embargo, el tamaño del ajuste de Dimson no crece con la proporción de días sin negociación, lo que sugiere que esa proporción, medida con el volumen, no es el único origen de la diferencia. Parte del aumento del beta semanal podría deberse al efecto de intervalo y no solo a la iliquidez; el diseño de este trabajo no permite separar ambos efectos. Un beta promedio menor que uno, por otra parte, puede deberse en parte a que el índice se concentra en pocos títulos con mayor peso; esa hipótesis requeriría la composición y las ponderaciones del índice, que no se usan aquí.
+
+En segundo lugar, el beta no es estable. La desviación estándar promedio de 0.34 del beta móvil, y los betas anuales que van de $-0.18$ a 2.15, indican que un único beta para quince años representa mal a varias acciones. La Figura~2 muestra que el beta promedio entre acciones cambia de un año a otro y que tras 2021 la mayoría de las acciones perdió sensibilidad al índice, mientras Buenaventura, Southern Copper y Volcan la mantuvieron o la aumentaron. En 2020, el beta de Credicorp, Buenaventura e Intercorp Financial Services subió entre 0.7 y 1.1 puntos respecto de 2010--2019 (de 0.59 a 1.49, de 0.78 a 1.52 y de 0.35 a 1.44). Debe tenerse cuidado al interpretarlo: esas tres acciones y Southern Copper cotizan en dólares, de modo que su retorno en soles incluye la variación del tipo de cambio, y en 2020 el tipo de cambio se movió en la misma dirección que la aversión al riesgo. Este trabajo no descompone el beta entre el componente de acciones y el cambiario, y deja esa descomposición para una extensión. Tampoco se contrasta formalmente un cambio estructural; la inestabilidad se documenta de manera descriptiva. Esto es coherente con la persistencia y la sensibilidad del beta a la frecuencia y al horizonte que documentan \citet{caporale2024}, y con el desempeño variable en el tiempo de las estrategias basadas en el beta que reportan \citet{rakhyani2025}. La inestabilidad del beta que se halla aquí coincide con la que documentan \citet{mikolajek2023} para acciones polacas y \citet{laabidi2026} para acciones marroquíes, y con la conclusión de estos últimos de que un solo beta MCO describe mal el riesgo sistemático.
+
+Para el uso práctico, por ejemplo, la estimación del costo del patrimonio, los resultados sugieren tres precauciones: declarar la frecuencia de los retornos y la ventana, comparar al menos el beta diario con el de Dimson o el semanal, y reportar el rango del beta móvil, y no solo un valor puntual. Un $R^2$ promedio de 0.14 indica que el índice por sí solo explica poco del riesgo de cada acción, y que el riesgo específico de cada empresa es relevante.
+
+\subsection{Limitaciones}
+Este estudio tiene varias limitaciones. (a) El modelo de mercado se estima con retornos y no con retornos en exceso de una tasa libre de riesgo, y no se consideran factores adicionales como los de \citet{famafrench1992}. (b) El índice del BCRP se trata como el S\&P/BVL Peru General; se espera que sean la misma serie, pero no se contrastó con la fuente del proveedor del índice. (c) La moneda de cotización de las acciones no figura en la fuente: se asignó dólares a cuatro acciones según el nivel de su precio, y convendría confirmarlo con la ficha de cada título en la BVL. (d) La muestra incluye solo acciones con historia completa en Yahoo Finance hasta 2025, lo que introduce sesgo de supervivencia, y excluye acciones que dejaron de cotizar. (e) Los precios ajustados dependen de la fuente, y los días sin negociación se identifican con el volumen. (f) Los errores estándar usan un número fijo de rezagos de Newey--West. Estas limitaciones no invalidan los resultados descriptivos, pero acotan su interpretación.
+
+\subsection{Extensiones}
+Quedan pendientes el estimador de Scholes y Williams, betas con filtro de Kalman o con modelos de heterocedasticidad condicional, la inclusión de la tasa libre de riesgo y de factores adicionales, y una descomposición explícita del efecto cambiario para las acciones que cotizan en dólares. También quedaría por evaluar la capacidad de pronóstico de los betas ajustados (Blume y Vasicek), como hacen \citet{meyer2024} con acciones alemanas. Los métodos de aprendizaje profundo para estimar covarianzas variables \citep{owen2026} y factores latentes \citep{zhu2025, chen2026} son otra línea posible de extensión. También sería útil ampliar la muestra con datos oficiales de la BVL, que permitirían incluir acciones que salieron del mercado.
+
+\section{Conclusiones}
+Con 67,808 retornos diarios de 18 acciones peruanas entre 2010 y 2025, el beta por MCO frente al índice general de la bolsa promedia 0.68 y solo Volcan y Buenaventura superan uno. El beta de Dimson (0.80) y el semanal (0.83) son más altos que el de MCO diario, lo que sugiere que este subestima la sensibilidad al mercado, aunque el ajuste no es proporcional a la frecuencia de días sin negociación. El beta es inestable: los betas por año van de $-0.18$ a 2.15, y la desviación estándar promedio del beta móvil es 0.34. En 2020, el beta de Credicorp, Buenaventura e Intercorp Financial Services, que cotizan en dólares, aumentó entre 0.7 y 1.1 puntos respecto del periodo 2010--2019; no se puede determinar cuánto de eso se debe al tipo de cambio. La serie del índice obtenida por API coincide con la rastreada en 4,107 de 4,107 días, y el procedimiento de extracción, con su registro y su código, permite repetir y actualizar el cálculo.
+
+La recomendación práctica es no usar un único beta diario por MCO de largo plazo como medida del riesgo sistemático de una acción peruana: conviene contrastarlo con estimadores que corrijan la negociación no sincrónica, y revisar su estabilidad con ventanas móviles. La principal línea de trabajo futuro es separar el efecto del tipo de cambio en las acciones que cotizan en dólares y ampliar la muestra con datos oficiales de la bolsa.
+
+\newpage
+\section{Referencias}
+\begin{singlespace}
+\setlength{\bibsep}{3pt}
+\begin{thebibliography}{99}
+\bibitem[{Agrrawal et~al.(2022)}]{agrrawal2022}
+Agrrawal, P., Gilbert, F. W., y Harkins, J. (2022). Time dependence of CAPM betas on the choice of interval frequency and return timeframes: Is there an optimum? \textit{Journal of Risk and Financial Management, 15}(11), Artículo 520. \url{https://doi.org/10.3390/jrfm15110520}
+
+\bibitem[{Banco Central de Reserva del Perú(2026)}]{bcrp2026}
+Banco Central de Reserva del Perú. (2026). \textit{BCRPData: Índice General Bursátil BVL (índice), serie PD38026MD; Tipo de cambio interbancario venta, serie PD04638PD} [Base de datos]. Recuperado el 23 de octubre de 2026 de \url{https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD38026MD}
+
+\bibitem[{Blume(1971)}]{blume1971}
+Blume, M. E. (1971). On the assessment of risk. \textit{The Journal of Finance, 26}(1), 1--10. \url{https://doi.org/10.1111/j.1540-6261.1971.tb00584.x}
+
+\bibitem[{\c{C}am et~al.(2024)}]{cam2024}
+\c{C}am, S., Uzkaralar, \"O., y Borak, M. (2024). Idiosyncratic risk and market volatility: Threat or opportunity for returns? A study of Borsa Istanbul stocks. \textit{Borsa Istanbul Review, 24}(4), 698--709. \url{https://doi.org/10.1016/j.bir.2024.04.001}
+
+\bibitem[{Caporale et~al.(2024)}]{caporale2024}
+Caporale, G. M., Gil-Alana, L. A., y Martin-Valmayor, M. (2024). Persistence in the realized betas: Some evidence from the stock market. \textit{Journal of Risk and Financial Management, 17}(4), Artículo 149. \url{https://doi.org/10.3390/jrfm17040149}
+
+\bibitem[{Chen et~al.(2026)}]{chen2026}
+Chen, X., Wang, J., y Huang, R. (2026). Variational autoencoder asset pricing models with economic restrictions. \textit{International Review of Economics \& Finance, 109}, Artículo 105402. \url{https://doi.org/10.1016/j.iref.2026.105402}
+
+\bibitem[{\c{C}obano\u{g}lu(2025)}]{cobanoglu2025}
+\c{C}obano\u{g}lu, C. (2025). Time-varying beta estimation: A comparison of DCC-GARCH and rolling-window methods in Turkish industry portfolios. \textit{Ege Akademik Bak\i\c{s} / Ege Academic Review, 25}(4), 753--768. \url{https://doi.org/10.21121/eab.20250408}
+
+\bibitem[{Dimson(1979)}]{dimson1979}
+Dimson, E. (1979). Risk measurement when shares are subject to infrequent trading. \textit{Journal of Financial Economics, 7}(2), 197--226. \url{https://doi.org/10.1016/0304-405X(79)90013-8}
+
+\bibitem[{Ejaz y Volkov(2024)}]{ejaz2024}
+Ejaz, S., y Volkov, V. (2024). Opacity and frequency dependence of beta. \textit{Finance Research Letters, 67}, Artículo 105857. \url{https://doi.org/10.1016/j.frl.2024.105857}
+
+\bibitem[{Fama y French(1992)}]{famafrench1992}
+Fama, E. F., y French, K. R. (1992). The cross-section of expected stock returns. \textit{The Journal of Finance, 47}(2), 427--465. \url{https://doi.org/10.1111/j.1540-6261.1992.tb04398.x}
+
+\bibitem[{Fama y MacBeth(1973)}]{famamacbeth1973}
+Fama, E. F., y MacBeth, J. D. (1973). Risk, return, and equilibrium: Empirical tests. \textit{Journal of Political Economy, 81}(3), 607--636. \url{https://doi.org/10.1086/260061}
+
+\bibitem[{Huaman-Roque et~al.(2025)}]{huaman2025}
+Huaman-Roque, A. J., Cuyate-Reque, P., Cueva-Ruesta, J., y Cordova-Buiza, F. (2025). Impact of weighted average cost of capital and profitability on economic value added of firms in the industrial sector. \textit{Journal of Risk and Financial Management, 18}(11), Artículo 650. \url{https://doi.org/10.3390/jrfm18110650}
+
+\bibitem[{Ibrahim et~al.(2026)}]{ibrahim2026}
+Ibrahim, Y., Hussainey, K., y Moawad, T. M. S. (2026). Predicting stock volatility using multidimensional financial risk: Evidence from machine learning and hybrid GARCH--deep learning models. \textit{Journal of Risk and Financial Management, 19}(6), Artículo 444. \url{https://doi.org/10.3390/jrfm19060444}
+
+\bibitem[{Kolari et~al.(2022)}]{kolari2022}
+Kolari, J. W., Huang, J. Z., Liu, W., y Liao, H. (2022). Further tests of the ZCAPM asset pricing model. \textit{Journal of Risk and Financial Management, 15}(3), Artículo 137. \url{https://doi.org/10.3390/jrfm15030137}
+
+\bibitem[{Laabidi y El~Aallaoui(2026)}]{laabidi2026}
+Laabidi, K., y El Aallaoui, M. (2026). Rethinking the CAPM beta on emerging markets: A wavelet coherence approach to the Moroccan financial sector. \textit{Edelweiss Applied Science and Technology, 10}(10), 187--210. \url{https://doi.org/10.55214/2576-8484.v10i10.13703}
+
+\bibitem[{Lintner(1965)}]{lintner1965}
+Lintner, J. (1965). The valuation of risk assets and the selection of risky investments in stock portfolios and capital budgets. \textit{The Review of Economics and Statistics, 47}(1), 13--37. \url{https://doi.org/10.2307/1924119}
+
+\bibitem[{Meyer-Bullerdiek(2024)}]{meyer2024}
+Meyer-Bullerdiek, F. (2024). The quality of Blume and Vasicek betas for forecasting systematic risk: Evidence from a German stock portfolio. \textit{Journal of Applied Finance \& Banking, 14}(6), 1--15. \url{https://doi.org/10.47260/jafb/1461}
+
+\bibitem[{Miko{\l}ajek-Gocejna(2023)}]{mikolajek2023}
+Miko{\l}ajek-Gocejna, M. (2023). Application of Chow, Cusum and rolling window in testing stability of systematic risk of companies listed in WIG-ESG in 2019--2022. \textit{Journal of Banking and Financial Economics, 2}(20), 1--29. \url{https://doi.org/10.7172/2353-6845.jbfe.2023.2.1}
+
+\bibitem[{Morais Francisco y Couto(2026)}]{moraisfrancisco2026}
+Morais Francisco, P., y Couto, E. (2026). Asymmetric impact of ESG performance on systematic risk: Exploring beta plus and beta minus dynamics. \textit{The Journal of Risk Finance, 27}(2), 303--328. \url{https://doi.org/10.1108/JRF-05-2025-0245}
+
+\bibitem[{Newey y West(1987)}]{neweywest1987}
+Newey, W. K., y West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. \textit{Econometrica, 55}(3), 703--708. \url{https://doi.org/10.2307/1913610}
+
+\bibitem[{Owen y Simin(2026)}]{owen2026}
+Owen, S. R., y Simin, T. T. (2026). Deep learning and the international capital asset pricing model. \textit{The Journal of Finance and Data Science, 12}, Artículo 100202. \url{https://doi.org/10.1016/j.jfds.2026.100202}
+
+\bibitem[{\"Ozdemir y Ta\c{s}(2025)}]{ozdemir2025}
+\"Ozdemir, M., y Ta\c{s}, O. (2025). Investor attention and its impact on portfolio volatility and sectoral risk spillovers in Borsa Istanbul. \textit{Borsa Istanbul Review, 25}(1), 107--126. \url{https://doi.org/10.1016/j.bir.2024.12.014}
+
+\bibitem[{Paul et~al.(2025)}]{paul2025}
+Paul, T., Aryoubi, A., y Walther, T. (2025). Reassessing the illiquidity-return relationship: Evidence from Germany, the UK, and the U.S. \textit{International Review of Financial Analysis, 106}, Artículo 104469. \url{https://doi.org/10.1016/j.irfa.2025.104469}
+
+\bibitem[{Piccoli(2025)}]{piccoli2025}
+Piccoli, P. (2025). When to bet against beta? Ask Google. \textit{Borsa Istanbul Review, 25}, 374--387. \url{https://doi.org/10.1016/j.bir.2025.01.005}
+
+\bibitem[{Rakhyani et~al.(2025)}]{rakhyani2025}
+Rakhyani, S., Sehgal, S., y Deisting, F. (2025). Time-varying performance of betting against beta (BAB) and other risk-based anomalies: Evidence from Asia. \textit{Borsa Istanbul Review, 25}, 908--929. \url{https://doi.org/10.1016/j.bir.2025.05.009}
+
+\bibitem[{R Core Team(2025)}]{rcore2025}
+R Core Team. (2025). \textit{R: A language and environment for statistical computing} (Versión 4.5.2) [Software]. R Foundation for Statistical Computing. \url{https://www.R-project.org/}
+
+\bibitem[{Sandoval \'Alamos y Molina Mac-Kay(2026)}]{sandoval2026}
+Sandoval \'Alamos, E. E., y Molina Mac-Kay, C. R. (2026). Dynamic equity performance and macroeconomic policy innovations: Developed vs. emerging markets during and after COVID-19. \textit{Risks, 14}(10), Artículo 227. \url{https://doi.org/10.3390/risks14100227}
+
+\bibitem[{Scholes y Williams(1977)}]{scholes1977}
+Scholes, M., y Williams, J. (1977). Estimating betas from nonsynchronous data. \textit{Journal of Financial Economics, 5}(3), 309--327. \url{https://doi.org/10.1016/0304-405X(77)90041-1}
+
+\bibitem[{Segojane y Ndlovu(2022)}]{segojane2022}
+Segojane, M., y Ndlovu, G. (2022). An investigation of the beta anomaly in emerging markets: A South African case. \textit{Journal of Risk and Financial Management, 15}(5), Artículo 214. \url{https://doi.org/10.3390/jrfm15050214}
+
+\bibitem[{Sharpe(1964)}]{sharpe1964}
+Sharpe, W. F. (1964). Capital asset prices: A theory of market equilibrium under conditions of risk. \textit{The Journal of Finance, 19}(3), 425--442. \url{https://doi.org/10.1111/j.1540-6261.1964.tb02865.x}
+
+\bibitem[{Usman(2023)}]{usman2023}
+Usman, M. (2023). Bank contribution to financial sector systemic risk and expected returns: Evidence from large U.S. banks. \textit{Borsa Istanbul Review, 23}(1), 203--216. \url{https://doi.org/10.1016/j.bir.2022.10.002}
+
+\bibitem[{Vasicek(1973)}]{vasicek1973}
+Vasicek, O. A. (1973). A note on using cross-sectional information in Bayesian estimation of security betas. \textit{The Journal of Finance, 28}(5), 1233--1239. \url{https://doi.org/10.1111/j.1540-6261.1973.tb01452.x}
+
+\bibitem[{Yahoo Finance(2026)}]{yahoo2026}
+Yahoo Finance. (2026). \textit{Historical data: Acciones peruanas cotizadas en la BVL (sufijo .LM)} [Base de datos]. Recuperado el 23 de octubre de 2026 de \url{https://finance.yahoo.com/}
+
+\bibitem[{Zeileis(2004)}]{zeileis2004}
+Zeileis, A. (2004). Econometric computing with HC and HAC covariance matrix estimators. \textit{Journal of Statistical Software, 11}(10), 1--17. \url{https://doi.org/10.18637/jss.v011.i10}
+
+\bibitem[{Zeileis y Grothendieck(2005)}]{zeileis2005}
+Zeileis, A., y Grothendieck, G. (2005). zoo: S3 infrastructure for regular and irregular time series. \textit{Journal of Statistical Software, 14}(6), 1--27. \url{https://doi.org/10.18637/jss.v014.i06}
+
+\bibitem[{Zhu(2025)}]{zhu2025}
+Zhu, T. (2025). Latent factor model in asset pricing: A deep learning approach in the Chinese stock market. \textit{Finance Research Letters, 86}, Artículo 108519. \url{https://doi.org/10.1016/j.frl.2025.108519}
+\end{thebibliography}
+\end{singlespace}
+
+\section{Anexo A}
+\subsection{Datos y código}
+\begin{singlespace}
+\begin{itemize}[leftmargin=0.5in,itemsep=4pt]
+\item \textbf{Repositorio:} \url{https://github.com/Emily29-06/Estimaci-n-del-beta-de-las-acciones-peruanas-frente-al-ndice-S-P-BL}
+\item \textbf{Endpoints:} \texttt{\seqsplit{https://query1.finance.yahoo.com/v8/finance/chart/<simbolo>}} (interval = 1d); \texttt{\seqsplit{https://estadisticas.bcrp.gob.pe/estadisticas/series/api/<serie>/json/<inicio>/<fin>/esp}}; \url{https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD38026MD} (rastreo HTML).
+\item \textbf{Fechas de extracción:} 23 de octubre de 2026 (API) y 24 de octubre de 2026 (rastreo). \textbf{Fecha de corte:} 31 de diciembre de 2025; \textbf{ventana:} 1 de enero de 2010 a 31 de diciembre de 2025.
+\item \textbf{Archivo procesado:} \texttt{datos\_procesados\_2024200518K.csv}, 70,721 filas, 12 variables. \textbf{SHA-256:} \texttt{\seqsplit{1c1e67f7882afe56d0e6d13b23f34900d8200c1146ffa79928e853c68f502f24}}.
+\item \textbf{Diccionario de variables:} fecha (sesión bursátil, aaaa-mm-dd), simbolo (ticker de Yahoo Finance), moneda (PEN/USD, declarada), adjclose (cierre ajustado por dividendos y \textit{splits}), volume (volumen), sin\_negociacion (volumen nulo o ausente), ret\_accion (retorno logarítmico de la acción), ret\_accion\_pen (retorno en soles), indice (Índice General Bursátil BVL, puntos), ret\_indice (retorno logarítmico del índice), tc\_venta (tipo de cambio interbancario venta, S/ por US\$) y ret\_tc (variación logarítmica del tipo de cambio).
+\item \textbf{Orden de ejecución:} \texttt{01\_extraccion\_api.R}, \texttt{02\_scraping\_web.R}, \texttt{03\_limpieza\_datos.R}, \texttt{04\_analisis.R}, \texttt{04b\_tablas\_articulo.R}. Versión de R: 4.5.2.
+\end{itemize}
+\end{singlespace}
+
+\subsection{Declaración sobre el uso de herramientas de inteligencia artificial}
+Se utilizó un asistente de inteligencia artificial generativa (Claude, de Anthropic) como apoyo para escribir y depurar el código de extracción y análisis y para preparar borradores del texto. La autora revisó, ejecutó y comprende el código y las cifras reportadas, y se responsabiliza de su contenido. Los datos provienen exclusivamente de la ejecución de los scripts del repositorio.
+
+\end{document}

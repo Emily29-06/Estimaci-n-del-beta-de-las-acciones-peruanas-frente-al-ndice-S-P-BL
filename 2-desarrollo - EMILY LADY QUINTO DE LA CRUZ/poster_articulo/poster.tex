@@ -1,0 +1,68 @@
+% Póster del artículo — Finanzas I (055D), Unidad II, UNCP 2026-II
+% Elaboración: Emily Lady Quinto de la Cruz · 2024200518K · Tema N.º 65
+\documentclass[25pt,a0paper,portrait]{tikzposter}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\IfFileExists{spanish.ldf}{\usepackage[spanish]{babel}}{}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{qrcode}
+\usetheme{Default}
+\usecolorstyle[colorPalette=BrownBlueGrayishBlue]{Default}
+\definecolor{uncp}{RGB}{11,59,117}
+\colorlet{blocktitlebgcolor}{uncp}
+\colorlet{titlebgcolor}{uncp}
+\title{\parbox{0.9\linewidth}{\centering Estimación del beta de las acciones peruanas frente al índice S\&P/BVL: evidencia con extracción automatizada de datos, 2010--2025}}
+\author{Autor del artículo: Emily Lady Quinto de la Cruz \quad|\quad Autor elaborador del póster: Emily Lady Quinto de la Cruz}
+\institute{Facultad de Economía, Universidad Nacional del Centro del Perú \quad|\quad Finanzas I (055D), Dr. Ciro Iván Machacuay Meza}
+\date{}
+\begin{document}
+\maketitle
+\begin{columns}
+\column{0.5}
+\block{Contexto}{
+El beta resume cuánto se mueve una acción cuando se mueve el mercado y se usa en el costo del capital y en la evaluación de carteras. En la Bolsa de Valores de Lima muchas acciones pasan días sin negociarse, y el beta por MCO puede quedar sesgado a la baja.}
+\block{Problema}{
+¿Qué tan sensible es cada acción peruana al índice general de la bolsa, el beta se corrige al tratar la baja negociación y es estable en 15 años, en particular en 2020?}
+\block{Objetivo}{
+Estimar y comparar el beta de 18 acciones frente al índice general BVL (S\&P/BVL Peru General) con cuatro estimadores y medir su estabilidad con betas por subperiodo, por año y móviles.}
+\block{Metodología}{
+\begin{itemize}
+\item \textbf{Datos diarios 2010--2025:} 67\,808 retornos logarítmicos de 18 acciones.
+\item \textbf{MCO:} $r_{i,t}=\alpha_i+\beta_i r_{m,t}+\varepsilon_{i,t}$, errores HAC (Newey--West).
+\item \textbf{Dimson} (un rezago y un adelanto), \textbf{semanal} y \textbf{Blume} ($\tfrac{2}{3}\hat\beta+\tfrac{1}{3}$).
+\item \textbf{Estabilidad:} subperiodos (2010--19, 2020, 2021--25), año calendario y ventana móvil de 250 días.
+\item Acciones en US\$ (BAP, BVN, SCCO, IFS) convertidas a soles con el tipo de cambio del BCRP.
+\end{itemize}}
+\block{Fuente de datos y extracción}{
+\begin{itemize}
+\item \textbf{API} Yahoo Finance (acciones .LM) y \textbf{API} BCRPData (índice general BVL y tipo de cambio).
+\item \textbf{Scraping} de la tabla HTML de BCRPData para verificar el índice: coincidencia \textbf{100\,\%} en 4\,107 días.
+\item Código en R, parámetros congelados, registro de ejecución y SHA-256.
+\end{itemize}
+\centering
+\qrcode[height=5cm]{https://github.com/Emily29-06/Estimaci-n-del-beta-de-las-acciones-peruanas-frente-al-ndice-S-P-BL}\\[4pt]
+\small Código QR del repositorio de extracción (GitHub)}
+
+\column{0.5}
+\block{Resultados 1: el beta diario por MCO es bajo y sube al corregirlo}{
+\centering
+\includegraphics[width=0.95\linewidth,height=26cm,keepaspectratio]{figuras/fig4_betas_mco_dimson.png}\\[6pt]
+\begin{tabular}{lrrr}\toprule
+ & Media & Máx. & $\beta>1$\\\midrule
+MCO & 0.68 & 1.27 & 2\\ Dimson & 0.80 & 1.40 & 4\\ Semanal & 0.83 & 1.49 & 5\\ Blume & 0.79 & 1.18 & 2\\\bottomrule
+\end{tabular}}
+\block{Resultados 2: el beta cambia por año}{
+\centering
+\includegraphics[width=0.95\linewidth,height=24cm,keepaspectratio]{figuras/fig1_mapa_calor_beta_anual.png}\\[6pt]
+66 de 285 betas anuales (23.2\,\%) superan 1; el beta promedio fue 0.90 en 2018, 0.95 en 2021 y 0.46 en 2023.}
+\block{Conclusiones}{
+\begin{itemize}
+\item Beta MCO promedio \textbf{0.68}: solo Volcan (1.27) y Buenaventura (1.10) superan 1.
+\item Dimson (0.80) y semanal (0.83) son mayores que el MCO diario: el beta diario subestima la sensibilidad al mercado.
+\item El beta es \textbf{inestable}: la desviación estándar promedio del beta móvil es 0.34; en 2020 subió entre 0.7 y 1.1 puntos en BAP, BVN e IFS (acciones en US\$).
+\item Limitaciones: sin tasa libre de riesgo, índice del BCRP tratado como S\&P/BVL, sesgo de supervivencia.
+\end{itemize}}
+\end{columns}
+\end{document}

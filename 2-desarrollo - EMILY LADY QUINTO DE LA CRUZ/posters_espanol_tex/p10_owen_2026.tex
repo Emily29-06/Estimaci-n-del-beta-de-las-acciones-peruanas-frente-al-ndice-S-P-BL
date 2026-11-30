@@ -1,0 +1,22 @@
+\documentclass[24pt,a1paper,portrait]{tikzposter}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usetheme{Default}
+\definecolor{uncp}{RGB}{11,59,117}
+\colorlet{blocktitlebgcolor}{uncp}
+\colorlet{titlebgcolor}{uncp}
+\title{\parbox{0.92\linewidth}{\centering Aprendizaje profundo y el modelo internacional de valoración de activos de capital}}
+\author{Autores del artículo: Stephen R. Owen y Timothy T. Simin}
+\institute{Póster elaborado por Emily Lady Quinto de la Cruz \quad|\quad Finanzas I (055D), UNCP, 2026-II}
+\date{}
+\begin{document}
+\maketitle
+\block{Referencia (APA 7)}{Owen, S. R., y Simin, T. T. (2026). Deep learning and the international capital asset pricing model. \textit{The Journal of Finance and Data Science, 12}, Artículo 100202. https://doi.org/10.1016/j.jfds.2026.100202}
+\block{Contexto y problema}{El CAPM internacional condicional necesita estimar covarianzas variables en el tiempo y de alta dimensión; los estimadores estándar imponen muchas restricciones paramétricas.}
+\block{Objetivo}{Revisar el CAPM internacional condicional con una red neuronal LSTM para estimar esas covarianzas con menos restricciones.}
+\block{Metodología y datos}{Datos de renta variable internacional; covarianzas estimadas con un modelo de memoria de corto y largo plazo (LSTM) y comparadas con estimadores convencionales.}
+\block{Resultados}{\begin{itemize}\item Precio positivo y significativo del riesgo de covarianza mundial, a diferencia de los estimadores convencionales.\item Mejores pronósticos fuera de muestra de las covarianzas y mayores razones de Sharpe.\item Indicios de una mayor integración global de los mercados con el tiempo.\end{itemize}}
+\block{Conclusiones}{La estimación flexible de covarianzas mejora las pruebas empíricas de modelos de valoración internacionales.}
+\block{Relevancia para mi artículo (beta de acciones peruanas)}{Muestra el uso de aprendizaje profundo para covarianzas variables, otra línea posible para estimar betas.}
+\end{document}

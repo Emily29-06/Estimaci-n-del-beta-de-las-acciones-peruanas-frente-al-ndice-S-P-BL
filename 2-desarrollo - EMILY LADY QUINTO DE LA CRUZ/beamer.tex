@@ -1,0 +1,160 @@
+% Beamer — Estimación del beta de las acciones peruanas frente al índice S&P/BVL
+% Finanzas I (055D), Unidad II, UNCP 2026-II · Emily Lady Quinto de la Cruz · 2024200518K
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\IfFileExists{spanish.ldf}{\usepackage[spanish]{babel}}{}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usetheme{Madrid}
+\definecolor{uncp}{RGB}{11,59,117}
+\usecolortheme[named=uncp]{structure}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\insertframenumber/\inserttotalframenumber\hspace{2mm}\vspace{2mm}}
+\setbeamerfont{title}{size=\large}
+\title[Beta de acciones peruanas]{Estimación del beta de las acciones peruanas frente al índice S\&P/BVL}
+\subtitle{Evidencia con extracción automatizada de datos, 2010--2025}
+\author{Emily Lady Quinto de la Cruz}
+\institute{Facultad de Economía, UNCP\\ Finanzas I (055D) · Dr. Ciro Iván Machacuay Meza}
+\date{Huancayo, noviembre de 2026}
+
+\begin{document}
+\begin{frame}[plain]\titlepage\end{frame}
+
+\begin{frame}{Problema y objetivos}
+\begin{itemize}\setlength\itemsep{6pt}
+\item El beta resume la sensibilidad de una acción al mercado y alimenta el costo del capital.
+\item En la Bolsa de Lima muchos títulos pasan días sin negociarse $\Rightarrow$ el beta por MCO puede quedar sesgado a la baja (Scholes y Williams, 1977; Dimson, 1979).
+\item El beta puede no ser estable: un solo valor para 15 años puede ocultar cambios.
+\end{itemize}
+\vspace{4pt}
+\textbf{Objetivo:} estimar y comparar el beta de 18 acciones frente al índice general BVL con varios estimadores y medir su estabilidad.
+\begin{enumerate}\setlength\itemsep{3pt}
+\item ¿Cuántas acciones amplifican el mercado ($\beta>1$)?
+\item ¿Cambia el beta al corregir por baja negociación o al usar retornos semanales?
+\item ¿Fue estable, en particular en 2020?
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Datos: construidos con código propio (API y scraping)}
+\begin{tabular}{@{}p{2.6cm}p{5.6cm}p{3.6cm}@{}}
+\toprule
+\textbf{Vía} & \textbf{Fuente y endpoint} & \textbf{Uso}\\\midrule
+API & Yahoo Finance, \texttt{chart/<símbolo>}, diario & 18 acciones (.LM), precio ajustado, volumen\\
+API & BCRPData, series PD38026MD y PD04638PD & Índice general BVL; tipo de cambio\\
+Scraping & Tabla HTML de BCRPData (selectores \texttt{td.periodo}, \texttt{td.dato}) & Verificación del índice\\\bottomrule
+\end{tabular}
+\vspace{8pt}
+\begin{itemize}\setlength\itemsep{4pt}
+\item Ventana fija: 2010-01-01 a 2025-12-31 $\Rightarrow$ \textbf{67\,808 retornos} diarios.
+\item \textbf{Verificación:} API y scraping coinciden en \textbf{4\,107 de 4\,107 días} (100\,\%).
+\item Tres valores atípicos (picos que se revierten) marcados, sin alterar el dato crudo.
+\item Cuatro acciones cotizan en US\$ (BAP, BVN, SCCO, IFS): retorno en soles.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Método}
+\begin{itemize}\setlength\itemsep{5pt}
+\item \textbf{MCO:} $r_{i,t}=\alpha_i+\beta_i r_{m,t}+\varepsilon_{i,t}$; retornos log diarios; errores HAC (Newey--West, 5 rezagos).
+\item \textbf{Dimson:} se añaden un rezago y un adelanto del índice; $\beta^D=\beta^{-1}+\beta^{0}+\beta^{+1}$.
+\item \textbf{Semanal:} retornos de semanas ISO con $\ge 3$ sesiones.
+\item \textbf{Blume:} $\beta^B=\tfrac{2}{3}\hat\beta+\tfrac{1}{3}$.
+\item \textbf{Estabilidad:} betas por subperiodo (2010--19, 2020, 2021--25), por año y móviles de 250 días.
+\end{itemize}
+\vspace{6pt}
+\begin{block}{Reproducibilidad}
+Cuatro scripts en R, parámetros congelados, registro de ejecución, hash SHA-256 y repositorio en GitHub.
+\end{block}
+\end{frame}
+
+\begin{frame}{Resultado 1: el beta diario por MCO es bajo y sube al corregirlo}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figuras/fig4_betas_mco_dimson.png}
+\end{column}
+\begin{column}{0.4\textwidth}
+\small
+\begin{tabular}{@{}lrr@{}}\toprule
+ & Media & $\beta>1$\\\midrule
+MCO & 0.68 & 2\\ Dimson & 0.80 & 4\\ Semanal & 0.83 & 5\\ Blume & 0.79 & 2\\\bottomrule
+\end{tabular}
+\vspace{6pt}
+\begin{itemize}\setlength\itemsep{3pt}
+\item Rango MCO: 0.13 (Backus) a 1.27 (Volcan).
+\item $R^2$ promedio: 0.14.
+\item El ajuste de Dimson no crece con los días sin negociación (Spearman 0.12).
+\end{itemize}
+\end{column}
+\end{columns}
+{\tiny Fuente: elaboración propia con datos de Yahoo Finance y BCRPData. IC 95\,\% con errores HAC.}
+\end{frame}
+
+\begin{frame}{Resultado 2: el beta cambia por año (mapa de calor)}
+\centering\includegraphics[width=0.78\linewidth,height=0.7\textheight,keepaspectratio]{figuras/fig1_mapa_calor_beta_anual.png}
+
+\raggedright\small 66 de 285 betas anuales (23.2\,\%) superan 1; beta promedio: 0.90 en 2018, 0.95 en 2021 y 0.46 en 2023.\\
+{\tiny Fuente: elaboración propia. Escala centrada en $\beta=1$.}
+\end{frame}
+
+\begin{frame}{Resultado 3: subperiodos y el año 2020}
+\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Ticker & 2010--2019 & 2020 & 2021--2025\\\midrule
+BAP & 0.586 & 1.491 & 1.205\\
+BVN & 0.781 & 1.515 & 1.509\\
+IFS & 0.349 & 1.444 & 0.924\\
+SCCO & 0.724 & 1.111 & 1.115\\
+ATACOBC1 & 1.175 & 0.754 & 0.436\\
+SIDERC1 & 0.985 & 0.423 & 0.515\\
+MINSURI1 & 0.934 & 0.369 & 0.819\\\midrule
+Promedio (18 acciones) & 0.652 & 0.690 & 0.725\\\bottomrule
+\end{tabular}
+\vspace{6pt}
+\begin{itemize}\setlength\itemsep{3pt}
+\item 8 de 18 acciones tienen mayor beta en 2020 que en 2010--2019.
+\item Las mayores alzas son de acciones que cotizan en US\$: parte del aumento puede deberse al tipo de cambio.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Resultado 4: betas móviles de 250 días}
+\centering\includegraphics[width=0.62\linewidth,height=0.74\textheight,keepaspectratio]{figuras/fig3_betas_moviles.png}
+
+\raggedright\small Desviación estándar promedio del beta móvil: 0.34. Más inestable: Atacocha (0.66; de $-0.05$ a 2.46). Más estables: Backus, Luz del Sur y Pacasmayo ($\approx$0.16--0.17).
+\end{frame}
+
+\begin{frame}{Discusión y limitaciones}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{Lectura}
+\begin{itemize}\setlength\itemsep{4pt}
+\item El beta diario por MCO probablemente subestima la sensibilidad al mercado.
+\item Un beta único de largo plazo representa mal a varias acciones.
+\item Co-movimiento bajo: correlación promedio 0.22 entre pares (máx. 0.53: BAP--IFS).
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Límites}
+\begin{itemize}\setlength\itemsep{4pt}
+\item Retornos sin tasa libre de riesgo.
+\item Índice del BCRP tratado como S\&P/BVL.
+\item Moneda de 4 acciones asignada por nivel de precio.
+\item Sesgo de supervivencia (muestra con historia completa).
+\item Efecto cambiario no separado.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Conclusiones y reproducibilidad}
+\begin{itemize}\setlength\itemsep{5pt}
+\item Beta MCO promedio \textbf{0.68}; solo Volcan (1.27) y Buenaventura (1.10) superan 1.
+\item Dimson (0.80) y semanal (0.83) $>$ MCO diario: conviene contrastar estimadores.
+\item El beta es \textbf{inestable}: betas anuales de $-0.18$ a 2.15; en 2020, el beta de BAP, BVN e IFS subió entre 0.7 y 1.1 puntos.
+\item Procedimiento reproducible: 4 scripts en R, log, SHA-256 y GitHub.
+\end{itemize}
+\vspace{6pt}
+\small Código y datos: {\tiny\url{https://github.com/Emily29-06/Estimaci-n-del-beta-de-las-acciones-peruanas-frente-al-ndice-S-P-BL}}\\[3pt]
+{\tiny Referencias: Dimson (1979), \emph{J. Financial Economics}, 7(2); Scholes y Williams (1977), \emph{J. Financial Economics}, 5(3); Blume (1971), \emph{J. Finance}, 26(1); Newey y West (1987), \emph{Econometrica}, 55(3); Agrrawal et al. (2022), \emph{J. Risk Financial Manag.}, 15(11), 520; Caporale et al. (2024), \emph{J. Risk Financial Manag.}, 17(4), 149; Meyer-Bullerdiek (2024), \emph{J. Appl. Finance Banking}, 14(6); \c{C}obano\u{g}lu (2025), \emph{Ege Acad. Rev.}, 25(4); Ejaz y Volkov (2024), \emph{Finance Res. Lett.}, 67, 105857; Mikołajek-Gocejna (2023), \emph{J. Banking Financial Econ.}, 2(20); Laabidi y El Aallaoui (2026), \emph{Edelweiss Appl. Sci. Technol.}, 10(10). Datos: BCRP (2026), BCRPData; Yahoo Finance (2026).}
+\end{frame}
+\end{document}
